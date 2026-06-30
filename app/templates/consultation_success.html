@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="success-panel">
+            <span class="status-dot"></span>
+            <h1 class="h3 mt-3 mb-2">Đã tiếp nhận yêu cầu tư vấn</h1>
+            <p class="lead mb-3">Cảm ơn {{ order.customer_name }}. Đội ngũ ATG sẽ liên hệ lại theo thông tin bạn đã gửi.</p>
+            <p class="mb-4">Mã đơn tư vấn của bạn: <strong>{{ order.order_code }}</strong></p>
+            <a class="btn btn-primary" href="/">Về trang chủ</a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+

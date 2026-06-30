@@ -26,7 +26,7 @@ class Settings:
     port: int = int(os.getenv("PORT", "8000"))
     database_url: str = os.getenv(
         "DATABASE_URL",
-        "mysql+pymysql://root:password@localhost:3306/atg_ai_tuvan_web",
+        "mysql+pymysql://atg_tuvan_app:YOUR_PASSWORD@localhost:3306/atg_ai_tuvan_web",
     )
     secret_key: str = os.getenv("SECRET_KEY", "change_this_secret_key")
     openclaw_api_key: str = os.getenv("OPENCLAW_API_KEY", "")
@@ -46,4 +46,3 @@ class Settings:
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
-

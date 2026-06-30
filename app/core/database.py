@@ -1,4 +1,6 @@
 from sqlalchemy import create_engine
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.sql import text
 from sqlalchemy.orm import declarative_base, sessionmaker
 
 from app.core.config import get_settings
@@ -27,3 +29,11 @@ def get_db():
     finally:
         db.close()
 
+
+def check_database_connection() -> tuple[bool, str | None]:
+    try:
+        with engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+        return True, None
+    except SQLAlchemyError:
+        return False, "Lỗi kết nối database. Kiểm tra MariaDB và DATABASE_URL."

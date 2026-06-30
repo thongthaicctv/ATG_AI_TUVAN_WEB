@@ -5,6 +5,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
 from app.core.config import get_settings
+from app.core.database import check_database_connection
 
 
 router = APIRouter(tags=["public"])
@@ -36,12 +37,16 @@ async def index(request: Request):
 
 @router.get("/health", response_class=HTMLResponse)
 async def health(request: Request):
+    database_ok, database_error = check_database_connection()
     return templates.TemplateResponse(
         request,
         "health.html",
         {
             "page_title": "Health",
             "settings": settings,
-            "status": "Server đang chạy",
+            "server_status": "OK",
+            "database_status": "OK" if database_ok else "Lỗi kết nối",
+            "database_ok": database_ok,
+            "database_error": database_error,
         },
     )

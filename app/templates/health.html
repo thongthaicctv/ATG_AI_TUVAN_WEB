@@ -6,12 +6,23 @@
         <div class="status-box">
             <span class="status-dot"></span>
             <div>
-                <h1 class="h3 mb-2">{{ status }}</h1>
+                <h1 class="h3 mb-2">Health check</h1>
                 <p class="mb-1">Ứng dụng: {{ settings.app_name }}</p>
-                <p class="mb-0 text-muted">Môi trường: {{ settings.app_env }}</p>
+                <p class="mb-1 text-muted">Môi trường: {{ settings.app_env }}</p>
+                <div class="mt-3">
+                    <div><strong>Server:</strong> {{ server_status }}</div>
+                    <div>
+                        <strong>Database:</strong>
+                        <span class="{% if database_ok %}text-success{% else %}text-danger{% endif %}">
+                            {{ database_status }}
+                        </span>
+                    </div>
+                    {% if database_error %}
+                    <p class="text-muted mb-0 mt-2">{{ database_error }}</p>
+                    {% endif %}
+                </div>
             </div>
         </div>
     </div>
 </section>
 {% endblock %}
-

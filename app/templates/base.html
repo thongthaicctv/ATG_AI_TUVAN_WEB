@@ -17,8 +17,16 @@
             <div class="collapse navbar-collapse" id="mainNavbar">
                 <ul class="navbar-nav ms-auto align-items-lg-center">
                     <li class="nav-item"><a class="nav-link" href="/">Trang chủ</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/tuvan">Nhận tư vấn</a></li>
                     <li class="nav-item"><a class="nav-link" href="/health">Health</a></li>
                     <li class="nav-item"><a class="nav-link" href="/admin">Quản trị</a></li>
+                    {% if current_user is defined %}
+                    <li class="nav-item"><a class="nav-link" href="/admin/consultations">Đơn tư vấn</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/change-password">Đổi mật khẩu</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/logout">Đăng xuất</a></li>
+                    {% else %}
+                    <li class="nav-item"><a class="nav-link" href="/login">Đăng nhập</a></li>
+                    {% endif %}
                 </ul>
             </div>
         </div>
@@ -42,7 +50,7 @@
     <footer class="site-footer mt-auto">
         <div class="container d-flex flex-column flex-md-row justify-content-between gap-2">
             <span>ATG AI Tư Vấn Web</span>
-            <span>Phase-1: khung FastAPI, Jinja2, Bootstrap 5</span>
+            <span>Phase-3: module đơn tư vấn khách hàng</span>
         </div>
     </footer>
 
@@ -50,4 +58,3 @@
     <script src="{{ url_for('static', path='/js/main.js') }}"></script>
 </body>
 </html>
-

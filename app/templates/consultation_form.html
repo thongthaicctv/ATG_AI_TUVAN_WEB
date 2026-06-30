@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-header py-5">
+    <div class="container">
+        <p class="eyebrow mb-2">Nhận tư vấn</p>
+        <h1 class="h2 mb-2">Gửi yêu cầu tư vấn</h1>
+        <p class="mb-0">Điền thông tin bên dưới, đội ngũ ATG sẽ tiếp nhận và liên hệ lại.</p>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="form-panel">
+            {% if errors %}
+            <div class="alert alert-danger">
+                {% for error in errors %}
+                <div>{{ error }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form method="post" action="/tuvan" class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="customer_name">Họ tên *</label>
+                    <input class="form-control" id="customer_name" name="customer_name" type="text" value="{{ form_data.customer_name | default('') }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="phone">Số điện thoại *</label>
+                    <input class="form-control" id="phone" name="phone" type="tel" value="{{ form_data.phone | default('') }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="zalo">Zalo</label>
+                    <input class="form-control" id="zalo" name="zalo" type="text" value="{{ form_data.zalo | default('') }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="email">Email</label>
+                    <input class="form-control" id="email" name="email" type="email" value="{{ form_data.email | default('') }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="province">Tỉnh/thành</label>
+                    <input class="form-control" id="province" name="province" type="text" value="{{ form_data.province | default('') }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="topic">Nhóm nhu cầu tư vấn *</label>
+                    <select class="form-select" id="topic" name="topic" required>
+                        <option value="">Chọn nhu cầu</option>
+                        {% for topic in topic_choices %}
+                        <option value="{{ topic }}" {% if form_data.topic == topic %}selected{% endif %}>{{ topic }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="content">Nội dung cần tư vấn *</label>
+                    <textarea class="form-control" id="content" name="content" rows="5" required>{{ form_data.content | default('') }}</textarea>
+                </div>
+                <div class="col-12 d-flex flex-column flex-sm-row gap-2">
+                    <button class="btn btn-primary btn-lg" type="submit">Gửi yêu cầu tư vấn</button>
+                    <a class="btn btn-outline-secondary btn-lg" href="/">Quay lại trang chủ</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}
+

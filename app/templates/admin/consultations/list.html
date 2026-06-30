@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="admin-header py-4">
+    <div class="container">
+        <p class="eyebrow mb-2">Admin</p>
+        <h1 class="h2 mb-0">Đơn tư vấn</h1>
+    </div>
+</section>
+
+<section class="py-4">
+    <div class="container">
+        <div class="info-card mb-4">
+            <form class="row g-3" method="get" action="/admin/consultations">
+                <div class="col-lg-4">
+                    <label class="form-label" for="keyword">Từ khóa</label>
+                    <input class="form-control" id="keyword" name="keyword" type="search" value="{{ filters.keyword }}" placeholder="Tên, SĐT, mã đơn, nội dung">
+                </div>
+                <div class="col-md-4 col-lg-2">
+                    <label class="form-label" for="status_filter">Trạng thái</label>
+                    <select class="form-select" id="status_filter" name="status_filter">
+                        <option value="">Tất cả</option>
+                        {% for value, label, badge in status_options %}
+                        <option value="{{ value }}" {% if filters.status_filter == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4 col-lg-2">
+                    <label class="form-label" for="priority_filter">Ưu tiên</label>
+                    <select class="form-select" id="priority_filter" name="priority_filter">
+                        <option value="">Tất cả</option>
+                        {% for value, label, badge in priority_options %}
+                        <option value="{{ value }}" {% if filters.priority_filter == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4 col-lg-2">
+                    <label class="form-label" for="source_filter">Nguồn</label>
+                    <input class="form-control" id="source_filter" name="source_filter" value="{{ filters.source_filter }}" placeholder="web_form">
+                </div>
+                <div class="col-lg-2 d-flex align-items-end gap-2">
+                    <button class="btn btn-primary w-100" type="submit">Lọc</button>
+                    <a class="btn btn-outline-secondary" href="/admin/consultations">Xóa</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="table-shell">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Khách hàng</th>
+                            <th>Số điện thoại</th>
+                            <th>Chủ đề</th>
+                            <th>Trạng thái</th>
+                            <th>Ưu tiên</th>
+                            <th>Nguồn</th>
+                            <th>Nhân viên</th>
+                            <th>Ngày tạo</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td><strong>{{ order.order_code }}</strong></td>
+                            <td>{{ order.customer_name }}</td>
+                            <td>{{ order.phone }}</td>
+                            <td>{{ order.topic or "-" }}</td>
+                            <td><span class="badge text-bg-{{ status_badges.get(order.status, 'secondary') }}">{{ status_labels.get(order.status, order.status) }}</span></td>
+                            <td><span class="badge text-bg-{{ priority_badges.get(order.priority, 'secondary') }}">{{ priority_labels.get(order.priority, order.priority) }}</span></td>
+                            <td>{{ order.source }}</td>
+                            <td>{{ order.assigned_user.full_name or order.assigned_user.username if order.assigned_user else "Chưa gán" }}</td>
+                            <td>{{ order.created_at.strftime("%d/%m/%Y %H:%M") if order.created_at else "-" }}</td>
+                            <td><a class="btn btn-sm btn-outline-primary" href="/admin/consultations/{{ order.id }}">Xem</a></td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="10" class="text-center text-muted py-4">Chưa có đơn tư vấn phù hợp.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+

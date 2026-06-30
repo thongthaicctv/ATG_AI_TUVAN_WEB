@@ -6,4 +6,6 @@ sqlalchemy
 pymysql
 passlib[bcrypt]
 python-multipart
-
+alembic
+itsdangerous
+bcrypt

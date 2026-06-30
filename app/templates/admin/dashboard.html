@@ -5,15 +5,40 @@
     <div class="container">
         <p class="eyebrow mb-2">Admin dashboard</p>
         <h1 class="h2 mb-2">Bảng điều khiển quản trị</h1>
-        <p class="mb-0">Dashboard mẫu cho phase-1, chưa yêu cầu đăng nhập.</p>
+        <p class="mb-0">Xin chào {{ current_user.full_name or current_user.username }}.</p>
     </div>
 </section>
 
 <section class="py-5">
     <div class="container">
+        {% if current_user.must_change_password %}
+        <div class="alert alert-warning d-flex flex-column flex-md-row justify-content-between gap-3 align-items-md-center">
+            <div>
+                <strong>Bạn đang dùng mật khẩu mặc định.</strong>
+                Vui lòng đổi mật khẩu để bảo vệ tài khoản quản trị.
+            </div>
+            <a class="btn btn-warning" href="/change-password">Đổi mật khẩu</a>
+        </div>
+        {% endif %}
+
+        <div class="info-card mb-4">
+            <div class="row g-3 align-items-center">
+                <div class="col-md-8">
+                    <h2 class="h5 mb-2">Thông tin đăng nhập</h2>
+                    <p class="mb-1">Tài khoản: <strong>{{ current_user.username }}</strong></p>
+                    <p class="mb-0">Role hiện tại: <strong>{{ current_user.role }}</strong></p>
+                </div>
+                <div class="col-md-4 d-flex flex-column flex-sm-row flex-md-column gap-2">
+                    <a class="btn btn-primary" href="/admin/consultations">Đơn tư vấn</a>
+                    <a class="btn btn-outline-primary" href="/change-password">Đổi mật khẩu</a>
+                    <a class="btn btn-outline-danger" href="/logout">Logout</a>
+                </div>
+            </div>
+        </div>
+
         <div class="row g-4 mb-4">
             {% for item in stats %}
-            <div class="col-md-4">
+            <div class="col-md-6 col-xl-3">
                 <div class="metric-card">
                     <span>{{ item.label }}</span>
                     <strong>{{ item.value }}</strong>
@@ -35,4 +60,3 @@
     </div>
 </section>
 {% endblock %}
-

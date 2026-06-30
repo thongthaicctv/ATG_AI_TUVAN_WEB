@@ -38,7 +38,10 @@ body {
 .hero-panel,
 .info-card,
 .metric-card,
-.status-box {
+.status-box,
+.form-panel,
+.success-panel,
+.table-shell {
     background: #fff;
     border: 1px solid var(--atg-border);
     border-radius: 0.5rem;
@@ -67,6 +70,18 @@ body {
     padding: 1.5rem;
 }
 
+.form-panel,
+.success-panel,
+.table-shell {
+    padding: 1.5rem;
+}
+
+.success-panel {
+    margin: 0 auto;
+    max-width: 720px;
+    text-align: center;
+}
+
 .info-card p {
     color: var(--atg-muted);
     margin-bottom: 0;
@@ -74,6 +89,11 @@ body {
 
 .admin-header {
     background: #14213d;
+    color: #fff;
+}
+
+.page-header {
+    background: #0f766e;
     color: #fff;
 }
 
@@ -123,6 +143,42 @@ body {
     padding: 1rem 0;
 }
 
+.auth-card {
+    background: #fff;
+    border: 1px solid var(--atg-border);
+    border-radius: 0.5rem;
+    box-shadow: 0 1rem 2rem rgba(20, 33, 61, 0.08);
+    margin: 0 auto;
+    max-width: 480px;
+    padding: 2rem;
+}
+
+.detail-grid {
+    display: grid;
+    gap: 0.75rem 1rem;
+    grid-template-columns: minmax(110px, 0.35fr) 1fr;
+}
+
+.detail-grid span,
+.timeline-meta {
+    color: var(--atg-muted);
+    font-size: 0.9rem;
+}
+
+.preserve-lines {
+    white-space: pre-wrap;
+}
+
+.timeline {
+    display: grid;
+    gap: 1rem;
+}
+
+.timeline-item {
+    border-left: 3px solid var(--atg-border);
+    padding-left: 1rem;
+}
+
 @media (max-width: 575.98px) {
     .home-hero {
         padding: 2.75rem 0 2.5rem;
@@ -130,6 +186,10 @@ body {
 
     .btn-lg {
         width: 100%;
+    }
+
+    .detail-grid {
+        grid-template-columns: 1fr;
     }
 }
 
