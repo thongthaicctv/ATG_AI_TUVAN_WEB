@@ -1,0 +1,47 @@
+from pathlib import Path
+
+from fastapi import APIRouter, Request
+from fastapi.responses import HTMLResponse
+from fastapi.templating import Jinja2Templates
+
+from app.core.config import get_settings
+
+
+router = APIRouter(tags=["public"])
+templates = Jinja2Templates(
+    directory=str(Path(__file__).resolve().parents[1] / "templates"),
+)
+settings = get_settings()
+
+
+@router.get("/", response_class=HTMLResponse)
+async def index(request: Request):
+    features = [
+        "Quản lý đơn tư vấn từ khách hàng",
+        "Tư vấn phần mềm ghi hình camera tự động",
+        "Tạo báo giá, hỗ trợ chốt đơn",
+        "AI viết bài review sản phẩm camera, mạng máy tính, máy tính văn phòng",
+        "Chuẩn bị API cho OpenClaw",
+    ]
+    return templates.TemplateResponse(
+        request,
+        "index.html",
+        {
+            "page_title": "Trang chủ",
+            "settings": settings,
+            "features": features,
+        },
+    )
+
+
+@router.get("/health", response_class=HTMLResponse)
+async def health(request: Request):
+    return templates.TemplateResponse(
+        request,
+        "health.html",
+        {
+            "page_title": "Health",
+            "settings": settings,
+            "status": "Server đang chạy",
+        },
+    )

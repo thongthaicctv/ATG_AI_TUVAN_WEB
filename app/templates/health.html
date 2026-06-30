@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="status-box">
+            <span class="status-dot"></span>
+            <div>
+                <h1 class="h3 mb-2">{{ status }}</h1>
+                <p class="mb-1">Ứng dụng: {{ settings.app_name }}</p>
+                <p class="mb-0 text-muted">Môi trường: {{ settings.app_env }}</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="home-hero" aria-label="ATG AI Tư Vấn Web">
+    <div class="container">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <p class="eyebrow mb-2">Hệ thống tư vấn tự động</p>
+                <h1 class="display-5 fw-bold mb-3">ATG AI Tư Vấn Web</h1>
+                <p class="lead mb-4">
+                    Hệ thống web hỗ trợ tư vấn tự động, quản lý đơn tư vấn,
+                    tư vấn phần mềm ghi hình camera tự động, tạo báo giá, chốt đơn
+                    và hỗ trợ AI viết bài review sản phẩm camera, mạng máy tính,
+                    máy tính văn phòng.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-light btn-lg" href="#">Nhận tư vấn</a>
+                    <a class="btn btn-outline-light btn-lg" href="#san-pham">Xem sản phẩm</a>
+                    <a class="btn btn-outline-light btn-lg" href="#">Bài review</a>
+                    <a class="btn btn-warning btn-lg" href="/admin">Trang quản trị</a>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="hero-panel">
+                    <div class="hero-panel-header">Module chuẩn bị</div>
+                    <ul class="feature-list mb-0">
+                        {% for feature in features %}
+                        <li>{{ feature }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="san-pham" class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="info-card h-100">
+                    <h2 class="h5">Đơn tư vấn</h2>
+                    <p>Chuẩn bị nơi tiếp nhận nhu cầu khách hàng, phân loại yêu cầu và theo dõi trạng thái xử lý.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="info-card h-100">
+                    <h2 class="h5">Báo giá và chốt đơn</h2>
+                    <p>Định hướng luồng tạo báo giá, gửi tư vấn và hỗ trợ đội kinh doanh chốt đơn nhanh hơn.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="info-card h-100">
+                    <h2 class="h5">AI review sản phẩm</h2>
+                    <p>Chuẩn bị nền tảng cho nội dung review sản phẩm camera, mạng máy tính và máy tính văn phòng.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

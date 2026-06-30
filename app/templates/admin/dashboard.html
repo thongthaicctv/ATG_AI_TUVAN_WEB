@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="admin-header py-5">
+    <div class="container">
+        <p class="eyebrow mb-2">Admin dashboard</p>
+        <h1 class="h2 mb-2">Bảng điều khiển quản trị</h1>
+        <p class="mb-0">Dashboard mẫu cho phase-1, chưa yêu cầu đăng nhập.</p>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4 mb-4">
+            {% for item in stats %}
+            <div class="col-md-4">
+                <div class="metric-card">
+                    <span>{{ item.label }}</span>
+                    <strong>{{ item.value }}</strong>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="info-card">
+            <h2 class="h5 mb-3">Các phần sẽ triển khai tiếp</h2>
+            <div class="row g-3">
+                {% for module in next_modules %}
+                <div class="col-md-6">
+                    <div class="next-module">{{ module }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
