@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="success-panel">
+            <span class="status-dot"></span>
+            <h1 class="h3 mt-3 mb-2">Cảm ơn quý khách đã xác nhận đồng ý báo giá</h1>
+            <p class="lead mb-3">Nhân viên sẽ liên hệ để hướng dẫn thanh toán và triển khai.</p>
+            <p class="mb-2">Mã báo giá: <strong>{{ quote.quote_code }}</strong></p>
+            <p class="mb-4">Trạng thái: <strong>{{ quote_status_labels.get(quote.status, quote.status) }}</strong></p>
+            <button class="btn btn-primary" type="button" onclick="window.print()">In xác nhận</button>
+        </div>
+    </div>
+</section>
+{% endblock %}

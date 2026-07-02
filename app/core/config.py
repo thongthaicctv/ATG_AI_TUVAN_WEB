@@ -24,6 +24,7 @@ class Settings:
     app_debug: bool = _get_bool("APP_DEBUG", True)
     host: str = os.getenv("HOST", "127.0.0.1")
     port: int = int(os.getenv("PORT", "8000"))
+    site_url: str = os.getenv("SITE_URL", "http://127.0.0.1:8000")
     database_url: str = os.getenv(
         "DATABASE_URL",
         "mysql+pymysql://atg_tuvan_app:YOUR_PASSWORD@localhost:3306/atg_ai_tuvan_web",

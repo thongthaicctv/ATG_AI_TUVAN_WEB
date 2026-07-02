@@ -2,6 +2,7 @@ import logging
 
 from app.core.config import get_settings
 from app.models.consultation import ConsultationOrder
+from app.models.software import SoftwareQuote
 
 
 logger = logging.getLogger(__name__)
@@ -22,3 +23,18 @@ def notify_new_consultation_order(order: ConsultationOrder) -> bool:
     logger.info("Telegram hook prepared but not implemented yet: %s", message)
     return False
 
+
+def notify_public_quote_accepted(quote: SoftwareQuote) -> bool:
+    if not settings.telegram_enable:
+        return False
+
+    message = (
+        "Khách đã đồng ý báo giá:\n"
+        f"Mã báo giá: {quote.quote_code}\n"
+        f"Khách hàng: {quote.customer_name}\n"
+        f"SĐT: {quote.phone}\n"
+        f"Tổng tiền: {quote.total_amount:,.0f}đ\n"
+        "Trạng thái lead: Chờ thanh toán"
+    )
+    logger.info("Telegram quote accepted hook prepared but not implemented yet: %s", message)
+    return False

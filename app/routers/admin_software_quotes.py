@@ -4,6 +4,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.core.auth import require_login
+from app.core.config import get_settings
 from app.core.database import get_db
 from app.models.user import User
 from app.routers.public import templates
@@ -12,18 +13,22 @@ from app.services.software_quote_service import (
     QUOTE_STATUS_BADGES,
     QUOTE_STATUS_LABELS,
     QUOTE_STATUS_OPTIONS,
+    build_public_quote_url,
     can_manage_software_quotes,
     create_quote_from_lead,
+    ensure_public_token,
     get_quote_create_context,
     get_software_quote_for_user,
     list_software_quotes,
     parse_quote_items_from_form,
+    regenerate_public_token,
     update_quote_status,
     update_software_quote,
 )
 
 
 router = APIRouter(prefix="/admin", tags=["admin-software-quotes"])
+settings = get_settings()
 
 
 def quote_admin_context(current_user: User) -> dict:
@@ -77,6 +82,9 @@ async def software_quote_list(
             "page_title": "Báo giá phần mềm",
             "quotes": quotes,
             "packages": list_all_packages(db),
+            "public_quote_urls": {
+                quote.id: build_public_quote_url(settings.site_url, quote) for quote in quotes
+            },
             "filters": {
                 "keyword": keyword,
                 "status_filter": status_filter,
@@ -166,12 +174,14 @@ async def software_quote_detail(
     quote = get_software_quote_for_user(db, quote_id, current_user)
     if not quote:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+    quote = ensure_public_token(db, quote)
 
     context = quote_admin_context(current_user)
     context.update(
         {
             "page_title": f"Báo giá {quote.quote_code}",
             "quote": quote,
+            "public_quote_url": build_public_quote_url(settings.site_url, quote),
             "packages": list_all_packages(db),
             "errors": [],
         }
@@ -238,6 +248,25 @@ async def software_quote_status_update(
     except (SQLAlchemyError, ValueError):
         pass
 
+    return RedirectResponse(
+        url=f"/admin/software-quotes/{quote_id}",
+        status_code=status.HTTP_303_SEE_OTHER,
+    )
+
+
+@router.post("/software-quotes/{quote_id}/regenerate-token")
+async def software_quote_regenerate_token(
+    quote_id: int,
+    current_user: User = Depends(require_login),
+    db: Session = Depends(get_db),
+):
+    if not can_manage_software_quotes(current_user):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
+    quote = get_software_quote_for_user(db, quote_id, current_user)
+    if not quote:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+
+    regenerate_public_token(db, quote)
     return RedirectResponse(
         url=f"/admin/software-quotes/{quote_id}",
         status_code=status.HTTP_303_SEE_OTHER,

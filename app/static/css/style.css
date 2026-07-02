@@ -107,6 +107,11 @@ body {
     color: #fff;
 }
 
+.public-quote-header {
+    background: #0f766e;
+    color: #fff;
+}
+
 .metric-card {
     padding: 1.25rem;
 }
@@ -185,6 +190,13 @@ body {
 
 .quote-items-table input {
     min-width: 0;
+}
+
+.public-accept-box {
+    background: #f8fbff;
+    border: 1px solid var(--atg-border);
+    border-radius: 0.5rem;
+    padding: 1.25rem;
 }
 
 .feature-check {

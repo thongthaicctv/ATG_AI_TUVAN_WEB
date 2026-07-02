@@ -64,6 +64,7 @@
                             <th>Gói</th>
                             <th>Tổng tiền</th>
                             <th>Trạng thái</th>
+                            <th>Link gửi khách</th>
                             <th>Người tạo</th>
                             <th>Ngày tạo</th>
                             <th></th>
@@ -79,13 +80,24 @@
                             <td>{{ quote.package.package_name if quote.package else "-" }}</td>
                             <td>{{ quote.total_amount | vnd }}</td>
                             <td><span class="badge text-bg-{{ quote_status_badges.get(quote.status, 'secondary') }}">{{ quote_status_labels.get(quote.status, quote.status) }}</span></td>
+                            <td>
+                                {% set public_url = public_quote_urls.get(quote.id) %}
+                                {% if public_url %}
+                                <div class="d-flex flex-wrap gap-1">
+                                    <button class="btn btn-sm btn-outline-secondary js-copy-button" type="button" data-copy-value="{{ public_url }}">Copy</button>
+                                    <a class="btn btn-sm btn-outline-primary" href="{{ public_url }}" target="_blank" rel="noopener">Mở</a>
+                                </div>
+                                {% else %}
+                                <span class="text-muted small">Chưa có link</span>
+                                {% endif %}
+                            </td>
                             <td>{{ quote.creator.full_name or quote.creator.username if quote.creator else "-" }}</td>
                             <td>{{ quote.created_at.strftime("%d/%m/%Y %H:%M") if quote.created_at else "-" }}</td>
                             <td><a class="btn btn-sm btn-outline-primary" href="/admin/software-quotes/{{ quote.id }}">Xem</a></td>
                         </tr>
                         {% else %}
                         <tr>
-                            <td colspan="10" class="text-center text-muted py-4">Chưa có báo giá phần mềm phù hợp.</td>
+                            <td colspan="11" class="text-center text-muted py-4">Chưa có báo giá phần mềm phù hợp.</td>
                         </tr>
                         {% endfor %}
                     </tbody>

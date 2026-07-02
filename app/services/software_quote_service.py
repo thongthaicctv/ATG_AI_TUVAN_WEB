@@ -1,13 +1,15 @@
+import secrets
 from datetime import datetime
 from decimal import Decimal
+from urllib.parse import quote as url_quote
 
-from sqlalchemy import and_, func, or_
+from sqlalchemy import func, or_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models.consultation import OrderStatusLog
 from app.models.software import SoftwareLead, SoftwarePackage, SoftwareQuote, SoftwareQuoteItem
-from app.models.user import User
+from app.models.user import User, utc_now
 from app.services.consultation_service import ORDER_CODE_TIMEZONE
 from app.services.software_consulting_service import (
     LEAD_STATUS_LABELS,
@@ -32,6 +34,7 @@ QUOTE_STATUS_OPTIONS = [
 QUOTE_STATUS_LABELS = {value: label for value, label, _ in QUOTE_STATUS_OPTIONS}
 QUOTE_STATUS_BADGES = {value: badge for value, _, badge in QUOTE_STATUS_OPTIONS}
 ORDER_STATUS_KEEP_WHEN_ACCEPTED = {"closed", "cancelled", "not_potential"}
+CUSTOMER_ACCEPTABLE_STATUSES = {"draft", "sent"}
 
 
 def can_manage_software_quotes(user: User) -> bool:
@@ -51,6 +54,60 @@ def calculate_quote_total(
 
 def calculate_item_total(quantity: int, unit_price: Decimal) -> Decimal:
     return max(quantity, 0) * max(unit_price, Decimal("0.00"))
+
+
+def generate_public_token() -> str:
+    return secrets.token_urlsafe(32)
+
+
+def ensure_public_token(db: Session, quote: SoftwareQuote) -> SoftwareQuote:
+    if quote.public_token:
+        return quote
+    quote.public_token = generate_public_token()
+    quote.public_token_created_at = utc_now()
+    db.add(quote)
+    db.commit()
+    db.refresh(quote)
+    return quote
+
+
+def regenerate_public_token(db: Session, quote: SoftwareQuote) -> SoftwareQuote:
+    quote.public_token = generate_public_token()
+    quote.public_token_created_at = utc_now()
+    db.add(quote)
+    db.commit()
+    db.refresh(quote)
+    return quote
+
+
+def build_public_quote_url(site_url: str, quote: SoftwareQuote) -> str:
+    base_url = site_url.rstrip("/")
+    if not quote.public_token:
+        return ""
+    quote_code = quote.quote_code.strip()
+    return f"{base_url}/q/{url_quote(quote_code, safe='')}?token={quote.public_token}"
+
+
+def is_valid_public_token(quote: SoftwareQuote | None, token: str | None) -> bool:
+    if not quote or not quote.public_token or not token:
+        return False
+    return secrets.compare_digest(quote.public_token, token)
+
+
+def get_public_quote_by_code_and_token(
+    db: Session,
+    quote_code: str,
+    token: str | None,
+) -> SoftwareQuote | None:
+    clean_quote_code = quote_code.strip()
+    quote_obj = db.query(SoftwareQuote).filter(SoftwareQuote.quote_code == clean_quote_code).first()
+    if not is_valid_public_token(quote_obj, token):
+        return None
+    return quote_obj
+
+
+def can_customer_accept_quote(quote: SoftwareQuote) -> bool:
+    return quote.status in CUSTOMER_ACCEPTABLE_STATUSES
 
 
 def generate_quote_code(db: Session, now: datetime | None = None) -> str:
@@ -258,6 +315,8 @@ def create_quote_from_lead(
             total_amount=parsed["total_amount"],
             note=parsed["note"],
             status="draft",
+            public_token=generate_public_token(),
+            public_token_created_at=utc_now(),
             created_by=user.id,
         )
         quote.items = build_default_quote_items(
@@ -399,7 +458,34 @@ def update_quote_status(
     return quote
 
 
-def _set_order_status_if_needed(db: Session, order, new_status: str, user: User) -> None:
+def accept_public_quote(
+    db: Session,
+    quote: SoftwareQuote,
+    *,
+    customer_ip: str | None,
+    user_agent: str | None,
+) -> SoftwareQuote:
+    if not can_customer_accept_quote(quote):
+        raise ValueError("Báo giá này không thể xác nhận.")
+
+    quote.status = "accepted"
+    quote.customer_accepted_at = utc_now()
+    quote.customer_accept_ip = (customer_ip or "")[:100] or None
+    quote.customer_accept_user_agent = user_agent or None
+
+    lead = quote.lead
+    lead.status = "waiting_payment"
+    if lead.consultation_order and lead.consultation_order.status not in ORDER_STATUS_KEEP_WHEN_ACCEPTED:
+        _set_order_status_if_needed(db, lead.consultation_order, "quoted", None)
+
+    db.add(quote)
+    db.add(lead)
+    db.commit()
+    db.refresh(quote)
+    return quote
+
+
+def _set_order_status_if_needed(db: Session, order, new_status: str, user: User | None) -> None:
     old_status = order.status
     if old_status == new_status:
         return
@@ -409,7 +495,7 @@ def _set_order_status_if_needed(db: Session, order, new_status: str, user: User)
             order_id=order.id,
             old_status=old_status,
             new_status=new_status,
-            changed_by=user.id,
+            changed_by=user.id if user else None,
         )
     )
     db.add(order)

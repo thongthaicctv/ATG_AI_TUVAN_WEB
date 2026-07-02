@@ -147,6 +147,23 @@
                     {% endif %}
                 </div>
                 <div class="info-card mb-4">
+                    <h2 class="h5 mb-3">Link gửi khách</h2>
+                    <label class="form-label" for="public_quote_url">Link báo giá public</label>
+                    <input class="form-control mb-2" id="public_quote_url" type="text" value="{{ public_quote_url }}" readonly>
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <button class="btn btn-outline-primary js-copy-button" type="button" data-copy-value="{{ public_quote_url }}">Copy link</button>
+                        <a class="btn btn-outline-secondary" href="{{ public_quote_url }}" target="_blank" rel="noopener">Mở link</a>
+                    </div>
+                    {% if can_manage_quotes %}
+                    <form method="post" action="/admin/software-quotes/{{ quote.id }}/regenerate-token" class="mb-3">
+                        <button class="btn btn-outline-danger" type="submit">Tạo lại token</button>
+                    </form>
+                    {% endif %}
+                    <div class="alert alert-warning mb-0">
+                        Không gửi link này lên nơi công khai. Ai có link và token đều có thể xem báo giá.
+                    </div>
+                </div>
+                <div class="info-card mb-4">
                     <h2 class="h5 mb-3">Liên kết</h2>
                     <p class="mb-2">Lead: <a href="/admin/software-leads/{{ quote.lead_id }}">#{{ quote.lead_id }}</a></p>
                     {% if quote.lead.consultation_order %}

@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="public-quote-header py-4 no-print">
+    <div class="container d-flex flex-column flex-md-row justify-content-between gap-3 align-items-md-center">
+        <div>
+            <p class="eyebrow mb-2">Báo giá ATG Smart Recorder</p>
+            <h1 class="h3 mb-0">{{ quote.quote_code }}</h1>
+        </div>
+        <div class="d-flex flex-column flex-sm-row gap-2">
+            <button class="btn btn-light" type="button" onclick="window.print()">In báo giá</button>
+            <a class="btn btn-outline-light" href="/tuvan-phan-mem-ghi-hinh">Liên hệ Zalo/Hotline</a>
+        </div>
+    </div>
+</section>
+
+<section class="py-4">
+    <div class="container">
+        <div class="quote-paper">
+            <div class="d-flex flex-column flex-md-row justify-content-between gap-3 quote-head">
+                <div>
+                    <p class="eyebrow text-primary mb-2">ATG AI Tư Vấn Web</p>
+                    <h2 class="h3 mb-1">BÁO GIÁ PHẦN MỀM GHI HÌNH TỰ ĐỘNG</h2>
+                    <p class="mb-0">Mã báo giá: <strong>{{ quote.quote_code }}</strong></p>
+                </div>
+                <div class="text-md-end">
+                    <p class="mb-1">Ngày tạo: {{ quote.created_at.strftime("%d/%m/%Y") if quote.created_at else "-" }}</p>
+                    <p class="mb-1">Hotline/Zalo: Liên hệ nhân viên tư vấn</p>
+                    <p class="mb-2">Email: Liên hệ theo thông tin người gửi báo giá</p>
+                    <span class="badge text-bg-{{ quote_status_badges.get(quote.status, 'secondary') }}">{{ quote_status_labels.get(quote.status, quote.status) }}</span>
+                </div>
+            </div>
+
+            {% if quote.status == "accepted" and quote.customer_accepted_at %}
+            <div class="alert alert-success my-3">
+                Báo giá này đã được xác nhận đồng ý vào lúc {{ quote.customer_accepted_at.strftime("%d/%m/%Y %H:%M") }}.
+            </div>
+            {% elif quote.status in ["cancelled", "expired", "rejected"] %}
+            <div class="alert alert-warning my-3">
+                Báo giá này hiện không thể xác nhận. Vui lòng liên hệ nhân viên tư vấn để được hỗ trợ.
+            </div>
+            {% endif %}
+
+            <div class="row g-4 my-3">
+                <div class="col-md-6">
+                    <h3 class="h6">Thông tin khách hàng</h3>
+                    <div class="detail-grid">
+                        <span>Khách hàng</span><strong>{{ quote.customer_name }}</strong>
+                        <span>Số điện thoại</span><strong>{{ quote.phone }}</strong>
+                        <span>Công ty/cửa hàng</span><strong>{{ quote.company_name or "-" }}</strong>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <h3 class="h6">Thông tin gói phần mềm</h3>
+                    <div class="detail-grid">
+                        <span>Gói phần mềm</span><strong>{{ quote.package.package_name if quote.package else "-" }}</strong>
+                        <span>Số camera</span><strong>{{ quote.max_camera }}</strong>
+                        <span>Số scanner</span><strong>{{ quote.max_scanner }}</strong>
+                        <span>Thời hạn license</span><strong>{{ quote.license_days }} ngày</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table quote-table">
+                    <thead>
+                        <tr>
+                            <th>Hạng mục</th>
+                            <th class="text-center">SL</th>
+                            <th class="text-end">Đơn giá</th>
+                            <th class="text-end">Thành tiền</th>
+                            <th>Ghi chú</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in quote.items %}
+                        <tr>
+                            <td>{{ item.item_name }}</td>
+                            <td class="text-center">{{ item.quantity }}</td>
+                            <td class="text-end">{{ item.unit_price | vnd }}</td>
+                            <td class="text-end">{{ item.total_price | vnd }}</td>
+                            <td>{{ item.note or "" }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted">Chưa có hạng mục báo giá.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-7">
+                    <h3 class="h6">Ghi chú báo giá</h3>
+                    <p class="preserve-lines">{{ quote.note or "Báo giá có thể điều chỉnh theo khảo sát thực tế và yêu cầu triển khai chi tiết." }}</p>
+                </div>
+                <div class="col-md-5">
+                    <div class="quote-total-box">
+                        <div><span>Giá phần mềm</span><strong>{{ quote.software_price | vnd }}</strong></div>
+                        <div><span>Phí cài đặt</span><strong>{{ quote.setup_fee | vnd }}</strong></div>
+                        <div><span>Phí tùy biến</span><strong>{{ quote.customization_fee | vnd }}</strong></div>
+                        <div><span>Phí bảo trì</span><strong>{{ quote.maintenance_fee | vnd }}</strong></div>
+                        <div><span>Chiết khấu</span><strong>- {{ quote.discount | vnd }}</strong></div>
+                        <div class="quote-grand-total"><span>Tổng tiền</span><strong>{{ quote.total_amount | vnd }}</strong></div>
+                    </div>
+                </div>
+            </div>
+
+            {% if errors %}
+            <div class="alert alert-danger mt-4 no-print">
+                {% for error in errors %}
+                <div>{{ error }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="public-accept-box mt-4 no-print">
+                {% if quote.status == "accepted" %}
+                <h3 class="h5 mb-2">Báo giá đã được xác nhận</h3>
+                <p class="mb-0">Cảm ơn quý khách. Nhân viên ATG sẽ liên hệ để hướng dẫn thanh toán và triển khai.</p>
+                {% elif can_accept %}
+                <h3 class="h5 mb-2">Xác nhận đồng ý báo giá</h3>
+                <p class="mb-3">Tôi đã xem nội dung báo giá và đồng ý với phương án tư vấn trên.</p>
+                <form method="post" action="/q/{{ quote.quote_code }}/accept" class="row g-3">
+                    <input type="hidden" name="token" value="{{ quote_token }}">
+                    <div class="col-md-6">
+                        <label class="form-label" for="customer_confirm_name">Họ tên người xác nhận</label>
+                        <input class="form-control" id="customer_confirm_name" name="customer_confirm_name" type="text" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="customer_confirm_phone">Số điện thoại xác nhận</label>
+                        <input class="form-control" id="customer_confirm_phone" name="customer_confirm_phone" type="tel" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-check">
+                            <input class="form-check-input" type="checkbox" name="agree_checkbox" value="yes" required>
+                            <span class="form-check-label">Tôi đồng ý báo giá này</span>
+                        </label>
+                    </div>
+                    <div class="col-12">
+                        <button class="btn btn-success btn-lg" type="submit">Xác nhận đồng ý</button>
+                    </div>
+                </form>
+                {% else %}
+                <h3 class="h5 mb-2">Không thể xác nhận báo giá</h3>
+                <p class="mb-0">Vui lòng liên hệ nhân viên tư vấn để được hỗ trợ cập nhật báo giá.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

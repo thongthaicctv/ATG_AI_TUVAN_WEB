@@ -2,7 +2,7 @@
 
 ATG AI Tư Vấn Web là project FastAPI dùng để xây dựng hệ thống web hỗ trợ tư vấn tự động, quản lý đơn tư vấn, tư vấn phần mềm ghi hình camera tự động, tạo báo giá, chốt đơn và hỗ trợ AI viết bài review sản phẩm.
 
-Phase-5 đã bổ sung module tạo báo giá phần mềm ghi hình tự động ATG Smart Recorder: tạo báo giá từ lead phần mềm, tự lấy thông tin khách/gói đề xuất, tính tổng tiền, quản lý trạng thái báo giá và hiển thị bản báo giá HTML có thể in từ admin.
+Phase-6 đã bổ sung link báo giá public để gửi khách: mỗi báo giá có token bảo mật riêng, khách không cần đăng nhập vẫn xem được báo giá, in báo giá và bấm xác nhận đồng ý.
 
 ## Công nghệ
 
@@ -15,6 +15,7 @@ Phase-5 đã bổ sung module tạo báo giá phần mềm ghi hình tự độn
 - Module đơn tư vấn: public form + admin quản lý
 - Module phần mềm ghi hình: lead form + rule-based package suggestion
 - Module báo giá phần mềm: tạo báo giá từ lead + quản lý hạng mục báo giá
+- Module link báo giá public: public token + khách xác nhận báo giá
 - Cấu hình: `.env`
 - Chạy dev: Uvicorn trên Windows
 
@@ -72,6 +73,7 @@ copy .env.example .env
 Sau đó chỉnh `DATABASE_URL` và `SECRET_KEY` trong `.env`:
 
 ```env
+SITE_URL=http://127.0.0.1:8000
 DATABASE_URL=mysql+pymysql://atg_tuvan_app:CHANGE_STRONG_PASSWORD@localhost:3306/atg_ai_tuvan_web
 SECRET_KEY=change_this_secret_key
 ```
@@ -123,6 +125,8 @@ Lệnh này tạo/cập nhật các bảng:
 - `software_leads`
 - `software_quotes`
 - `software_quote_items`
+
+Phase-6 cập nhật thêm các cột public token và thông tin xác nhận khách trên bảng `software_quotes`.
 
 Nếu gặp lỗi `Access denied for user 'atg_tuvan_app'@'localhost'`, hãy kiểm tra lại `.env` và đảm bảo password trong `DATABASE_URL` trùng với password đã tạo trong MariaDB. Có thể reset user bằng tài khoản quản trị MariaDB:
 
@@ -192,6 +196,7 @@ Sau lần đăng nhập đầu tiên, dashboard sẽ cảnh báo đổi mật kh
 - http://127.0.0.1:8000/admin/software-leads
 - http://127.0.0.1:8000/admin/software-quotes
 - http://127.0.0.1:8000/admin/software-packages
+- Link public báo giá có dạng: `http://127.0.0.1:8000/q/BGPMYYYYMMDD-0001?token=...`
 
 ## Module đơn tư vấn
 
@@ -313,6 +318,53 @@ Trạng thái báo giá:
 Khi báo giá chuyển sang `sent`, lead phần mềm được cập nhật sang `quoted`.
 Khi báo giá chuyển sang `accepted`, lead phần mềm được cập nhật sang `waiting_payment`.
 
+## Link báo giá public gửi khách
+
+Cấu hình domain gốc trong `.env` bằng biến:
+
+```env
+SITE_URL=http://127.0.0.1:8000
+```
+
+Khi tạo báo giá mới, hệ thống tự sinh `public_token` bằng token ngẫu nhiên dài. Link public có dạng:
+
+```text
+{SITE_URL}/q/{quote_code}?token={public_token}
+```
+
+Trong trang chi tiết báo giá admin:
+
+```text
+http://127.0.0.1:8000/admin/software-quotes/{id}
+```
+
+Admin dùng khối `Link gửi khách` để:
+
+- Copy link public.
+- Mở link public ở tab mới.
+- Tạo lại token nếu cần thu hồi link cũ.
+
+Lưu ý bảo mật:
+
+- Không gửi link báo giá lên nơi công khai.
+- Ai có đúng link và token đều có thể xem báo giá.
+- Token sai hoặc thiếu token sẽ không xem được báo giá.
+- Khách không thể sửa nội dung báo giá từ link public.
+
+Quy trình gửi link:
+
+1. Admin tạo báo giá.
+2. Admin kiểm tra nội dung báo giá.
+3. Admin copy link public.
+4. Gửi link cho khách qua Zalo/email/tin nhắn.
+5. Khách mở link và xem báo giá.
+6. Khách bấm `Tôi đồng ý báo giá`.
+7. Báo giá chuyển `accepted`.
+8. Lead phần mềm chuyển `waiting_payment`.
+9. Admin tạo đơn triển khai/license ở phase sau.
+
+Khi khách xác nhận, hệ thống lưu thời gian xác nhận, IP và user-agent vào `software_quotes`.
+
 ## Ghi chú phase tiếp theo
 
-Phase tiếp theo có thể bổ sung link báo giá public cho khách, bước thanh toán/chốt đơn, AI review sản phẩm hoặc API cho OpenClaw.
+Phase tiếp theo có thể bổ sung đơn triển khai/license, bước thanh toán/chốt đơn, AI review sản phẩm hoặc API cho OpenClaw.
