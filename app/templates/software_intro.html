@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="software-hero py-5">
+    <div class="container">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <p class="eyebrow mb-2">ATG Smart Recorder</p>
+                <h1 class="display-6 fw-bold mb-3">Phần mềm ghi hình tự động cho quầy bán hàng</h1>
+                <p class="lead mb-4">
+                    Đồng bộ video camera với scanner/mã đơn, giúp chủ cửa hàng tra cứu nhanh thời điểm đóng gói,
+                    xuất hàng hoặc xử lý khiếu nại mà không phải tua camera thủ công.
+                </p>
+                <div class="d-flex flex-column flex-sm-row gap-2">
+                    <a class="btn btn-light btn-lg" href="/tuvan-phan-mem-ghi-hinh">Nhận tư vấn phần mềm</a>
+                    <a class="btn btn-outline-light btn-lg" href="#goi-phan-mem">Xem gói đề xuất</a>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="hero-panel">
+                    <div class="hero-panel-header">Dành cho mô hình cần đối soát hình ảnh</div>
+                    <ul class="feature-list mb-0">
+                        <li>Tra cứu video theo mã đơn hoặc mã vận đơn.</li>
+                        <li>Quản lý nhiều camera, nhiều scanner, nhiều quầy.</li>
+                        <li>Hỗ trợ web index, báo cáo Excel, MariaDB và truy cập từ xa.</li>
+                        <li>Đề xuất gói ban đầu theo số lượng thiết bị và nhu cầu vận hành.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="info-card h-100">
+                    <h2 class="h5">Ghi hình theo giao dịch</h2>
+                    <p>Lưu mốc video gắn với thao tác scanner để tìm lại nhanh từng đơn hàng.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="info-card h-100">
+                    <h2 class="h5">Tối ưu đối soát</h2>
+                    <p>Giảm thời gian kiểm tra khi khách báo thiếu hàng, sai hàng hoặc cần xem lại quy trình.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="info-card h-100">
+                    <h2 class="h5">Mở rộng theo quy mô</h2>
+                    <p>Chọn gói theo số camera, scanner và nhu cầu nâng cao như web index hoặc nhiều user.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="goi-phan-mem" class="info-card">
+            <div class="d-flex flex-column flex-md-row justify-content-between gap-2 mb-3">
+                <div>
+                    <p class="eyebrow text-primary mb-2">Gói phần mềm</p>
+                    <h2 class="h4 mb-0">Các gói ATG Smart Recorder</h2>
+                </div>
+                <a class="btn btn-primary align-self-md-start" href="/tuvan-phan-mem-ghi-hinh">Gửi nhu cầu</a>
+            </div>
+            <div class="row g-3">
+                {% for package in packages %}
+                <div class="col-md-6 col-xl-3">
+                    <div class="package-card h-100">
+                        <h3 class="h5">{{ package.package_name }}</h3>
+                        <p class="mb-3">{{ package.description or "Gói phần mềm ATG Smart Recorder." }}</p>
+                        <div class="small text-muted">Tối đa {{ package.max_camera }} camera</div>
+                        <div class="small text-muted">Tối đa {{ package.max_scanner }} scanner</div>
+                        <div class="small text-muted">License {{ package.license_days }} ngày</div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="col-12">
+                    <p class="text-muted mb-0">Chưa có gói phần mềm để hiển thị.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

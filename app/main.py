@@ -10,10 +10,13 @@ from app.core.config import get_settings
 from app.routers import (
     admin,
     admin_consultations,
+    admin_software,
     auth,
     consultation_public,
     public,
+    software_public,
 )
+from app.services.software_consulting_service import ensure_software_catalog_on_startup
 from app.services.user_service import ensure_default_admin_on_startup
 
 
@@ -40,14 +43,17 @@ app.mount(
 
 app.include_router(public.router)
 app.include_router(consultation_public.router)
+app.include_router(software_public.router)
 app.include_router(auth.router)
 app.include_router(admin.router)
 app.include_router(admin_consultations.router)
+app.include_router(admin_software.router)
 
 
 @app.on_event("startup")
 async def startup_event() -> None:
     ensure_default_admin_on_startup()
+    ensure_software_catalog_on_startup()
 
 
 @app.exception_handler(StarletteHTTPException)

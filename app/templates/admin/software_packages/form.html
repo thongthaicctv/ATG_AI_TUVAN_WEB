@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="admin-header py-4">
+    <div class="container d-flex flex-column flex-md-row justify-content-between gap-3">
+        <div>
+            <p class="eyebrow mb-2">Gói phần mềm</p>
+            <h1 class="h2 mb-0">{{ "Thêm gói" if mode == "create" else "Sửa gói" }}</h1>
+        </div>
+        <a class="btn btn-light align-self-md-start" href="/admin/software-packages">Danh sách</a>
+    </div>
+</section>
+
+<section class="py-4">
+    <div class="container">
+        <div class="form-panel">
+            {% if errors %}
+            <div class="alert alert-danger">
+                {% for error in errors %}
+                <div>{{ error }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form method="post" action="{{ '/admin/software-packages/create' if mode == 'create' else '/admin/software-packages/' ~ package.id ~ '/edit' }}" class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="package_name">Tên gói</label>
+                    <input class="form-control" id="package_name" name="package_name" type="text" value="{{ form_data.package_name | default('') }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="package_code">Mã gói</label>
+                    <input class="form-control" id="package_code" name="package_code" type="text" value="{{ form_data.package_code | default('') }}" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="max_camera">Camera tối đa</label>
+                    <input class="form-control" id="max_camera" name="max_camera" type="number" min="0" value="{{ form_data.max_camera | default('0') }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="max_scanner">Scanner tối đa</label>
+                    <input class="form-control" id="max_scanner" name="max_scanner" type="number" min="0" value="{{ form_data.max_scanner | default('0') }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="license_days">License ngày</label>
+                    <input class="form-control" id="license_days" name="license_days" type="number" min="0" value="{{ form_data.license_days | default('365') }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="base_price">Giá license</label>
+                    <input class="form-control" id="base_price" name="base_price" type="number" min="0" step="0.01" value="{{ form_data.base_price | default('0') }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="setup_fee">Phí cài đặt</label>
+                    <input class="form-control" id="setup_fee" name="setup_fee" type="number" min="0" step="0.01" value="{{ form_data.setup_fee | default('0') }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="maintenance_fee">Phí bảo trì</label>
+                    <input class="form-control" id="maintenance_fee" name="maintenance_fee" type="number" min="0" step="0.01" value="{{ form_data.maintenance_fee | default('0') }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="package_status">Trạng thái</label>
+                    <select class="form-select" id="package_status" name="package_status">
+                        {% for value, label in package_status_options %}
+                        <option value="{{ value }}" {% if form_data.status == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="description">Mô tả</label>
+                    <textarea class="form-control" id="description" name="description" rows="4">{{ form_data.description | default('') }}</textarea>
+                </div>
+                <div class="col-12 d-flex flex-column flex-sm-row gap-2">
+                    <button class="btn btn-primary" type="submit">Lưu gói</button>
+                    <a class="btn btn-outline-secondary" href="/admin/software-packages">Hủy</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

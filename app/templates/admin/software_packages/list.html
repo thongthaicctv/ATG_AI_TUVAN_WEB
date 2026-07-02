@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="admin-header py-4">
+    <div class="container d-flex flex-column flex-md-row justify-content-between gap-3">
+        <div>
+            <p class="eyebrow mb-2">Admin</p>
+            <h1 class="h2 mb-0">Gói phần mềm</h1>
+        </div>
+        <div class="d-flex align-items-start gap-2">
+            <a class="btn btn-outline-light" href="/admin/software-leads">Lead phần mềm</a>
+            {% if can_manage_packages %}
+            <a class="btn btn-light" href="/admin/software-packages/create">Thêm gói</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="py-4">
+    <div class="container">
+        <div class="table-shell">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Gói</th>
+                            <th>Mã</th>
+                            <th>Camera</th>
+                            <th>Scanner</th>
+                            <th>License</th>
+                            <th>Giá</th>
+                            <th>Cài đặt</th>
+                            <th>Bảo trì</th>
+                            <th>Trạng thái</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for package in packages %}
+                        <tr>
+                            <td>
+                                <strong>{{ package.package_name }}</strong>
+                                <div class="small text-muted">{{ package.description or "" }}</div>
+                            </td>
+                            <td>{{ package.package_code }}</td>
+                            <td>{{ package.max_camera }}</td>
+                            <td>{{ package.max_scanner }}</td>
+                            <td>{{ package.license_days }} ngày</td>
+                            <td>{{ package.base_price }}</td>
+                            <td>{{ package.setup_fee }}</td>
+                            <td>{{ package.maintenance_fee }}</td>
+                            <td>{{ package_status_labels.get(package.status, package.status) }}</td>
+                            <td>
+                                {% if can_manage_packages %}
+                                <a class="btn btn-sm btn-outline-primary" href="/admin/software-packages/{{ package.id }}/edit">Sửa</a>
+                                {% else %}
+                                <span class="text-muted small">Chỉ xem</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="10" class="text-center text-muted py-4">Chưa có gói phần mềm.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

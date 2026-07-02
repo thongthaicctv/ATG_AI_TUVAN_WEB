@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-header py-5">
+    <div class="container">
+        <p class="eyebrow mb-2">Tư vấn ATG Smart Recorder</p>
+        <h1 class="h2 mb-2">Gửi nhu cầu phần mềm ghi hình tự động</h1>
+        <p class="mb-0">Nhập thông tin vận hành hiện tại để hệ thống đề xuất gói ban đầu theo quy tắc phase-4.</p>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="form-panel">
+            {% if errors %}
+            <div class="alert alert-danger">
+                {% for error in errors %}
+                <div>{{ error }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form method="post" action="/tuvan-phan-mem-ghi-hinh" class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="customer_name">Họ tên *</label>
+                    <input class="form-control" id="customer_name" name="customer_name" type="text" value="{{ form_data.customer_name | default('') }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="phone">Số điện thoại *</label>
+                    <input class="form-control" id="phone" name="phone" type="tel" value="{{ form_data.phone | default('') }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="zalo">Zalo</label>
+                    <input class="form-control" id="zalo" name="zalo" type="text" value="{{ form_data.zalo | default('') }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="email">Email</label>
+                    <input class="form-control" id="email" name="email" type="email" value="{{ form_data.email | default('') }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="company_name">Tên công ty/cửa hàng</label>
+                    <input class="form-control" id="company_name" name="company_name" type="text" value="{{ form_data.company_name | default('') }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="province">Tỉnh/thành</label>
+                    <input class="form-control" id="province" name="province" type="text" value="{{ form_data.province | default('') }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="business_type">Mô hình kinh doanh</label>
+                    <select class="form-select" id="business_type" name="business_type">
+                        <option value="">Chọn mô hình</option>
+                        {% for option in business_type_options %}
+                        <option value="{{ option }}" {% if form_data.business_type == option %}selected{% endif %}>{{ option }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="camera_brand">Hãng camera đang dùng</label>
+                    <input class="form-control" id="camera_brand" name="camera_brand" type="text" value="{{ form_data.camera_brand | default('') }}" placeholder="Hikvision, Dahua, KBVision...">
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label" for="camera_count">Số camera *</label>
+                    <input class="form-control" id="camera_count" name="camera_count" type="number" min="1" value="{{ form_data.camera_count | default('') }}" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="scanner_count">Số scanner *</label>
+                    <input class="form-control" id="scanner_count" name="scanner_count" type="number" min="0" value="{{ form_data.scanner_count | default('') }}" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="orders_per_day">Số đơn/ngày</label>
+                    <input class="form-control" id="orders_per_day" name="orders_per_day" type="number" min="0" value="{{ form_data.orders_per_day | default('') }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="storage_days">Lưu video bao nhiêu ngày</label>
+                    <input class="form-control" id="storage_days" name="storage_days" type="number" min="0" value="{{ form_data.storage_days | default('') }}">
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">Nhu cầu nâng cao</label>
+                    <div class="row g-2">
+                        <div class="col-md-6 col-xl">
+                            <label class="form-check feature-check">
+                                <input class="form-check-input" type="checkbox" name="need_web_index" value="true" {% if form_data.need_web_index %}checked{% endif %}>
+                                <span class="form-check-label">Web index</span>
+                            </label>
+                        </div>
+                        <div class="col-md-6 col-xl">
+                            <label class="form-check feature-check">
+                                <input class="form-check-input" type="checkbox" name="need_excel_report" value="true" {% if form_data.need_excel_report %}checked{% endif %}>
+                                <span class="form-check-label">Excel report</span>
+                            </label>
+                        </div>
+                        <div class="col-md-6 col-xl">
+                            <label class="form-check feature-check">
+                                <input class="form-check-input" type="checkbox" name="need_remote_access" value="true" {% if form_data.need_remote_access %}checked{% endif %}>
+                                <span class="form-check-label">Remote access</span>
+                            </label>
+                        </div>
+                        <div class="col-md-6 col-xl">
+                            <label class="form-check feature-check">
+                                <input class="form-check-input" type="checkbox" name="need_mariadb" value="true" {% if form_data.need_mariadb %}checked{% endif %}>
+                                <span class="form-check-label">MariaDB</span>
+                            </label>
+                        </div>
+                        <div class="col-md-6 col-xl">
+                            <label class="form-check feature-check">
+                                <input class="form-check-input" type="checkbox" name="need_multi_user" value="true" {% if form_data.need_multi_user %}checked{% endif %}>
+                                <span class="form-check-label">Multi-user</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label" for="current_problem">Vấn đề hiện tại</label>
+                    <textarea class="form-control" id="current_problem" name="current_problem" rows="4" placeholder="Ví dụ: thường phải tua camera thủ công khi khách báo thiếu hàng...">{{ form_data.current_problem | default('') }}</textarea>
+                </div>
+                <div class="col-12 d-flex flex-column flex-sm-row gap-2">
+                    <button class="btn btn-primary btn-lg" type="submit">Gửi yêu cầu tư vấn phần mềm</button>
+                    <a class="btn btn-outline-secondary btn-lg" href="/phan-mem-ghi-hinh">Xem giới thiệu</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

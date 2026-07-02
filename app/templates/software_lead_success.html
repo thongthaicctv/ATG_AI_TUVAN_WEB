@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="success-panel">
+            <span class="status-dot"></span>
+            <h1 class="h3 mt-3 mb-2">Đã tiếp nhận nhu cầu phần mềm</h1>
+            <p class="lead mb-3">Cảm ơn {{ lead.customer_name }}. ATG sẽ liên hệ để tư vấn triển khai ATG Smart Recorder.</p>
+            <p class="mb-2">Mã đơn tư vấn: <strong>{{ lead.consultation_order.order_code if lead.consultation_order else "-" }}</strong></p>
+            <p class="mb-4">Gói đề xuất ban đầu: <strong>{{ lead.suggested_package.package_name if lead.suggested_package else "Đang phân tích" }}</strong></p>
+            <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
+                <a class="btn btn-primary" href="/phan-mem-ghi-hinh">Về trang phần mềm</a>
+                <a class="btn btn-outline-secondary" href="/">Trang chủ</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -7,7 +7,15 @@ from sqlalchemy import engine_from_config, pool
 
 from app.core.config import get_settings
 from app.core.database import Base
-from app.models import ConsultationOrder, OrderNote, OrderStatusLog, User
+from app.models import (
+    ConsultationOrder,
+    OrderNote,
+    OrderStatusLog,
+    SoftwareLead,
+    SoftwarePackage,
+    SoftwareProduct,
+    User,
+)
 
 
 config = context.config

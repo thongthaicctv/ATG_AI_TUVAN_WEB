@@ -7,6 +7,7 @@ from app.core.database import get_db
 from app.models.user import User
 from app.routers.public import templates
 from app.services.consultation_service import count_orders_by_status
+from app.services.software_consulting_service import count_software_leads_by_status
 
 
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -36,6 +37,24 @@ async def dashboard(
             "value": count_orders_by_status(db, current_user, "closed"),
         },
     ]
+    software_stats = [
+        {
+            "label": "Lead phần mềm mới",
+            "value": count_software_leads_by_status(db, current_user, "new"),
+        },
+        {
+            "label": "Lead đang tư vấn",
+            "value": count_software_leads_by_status(db, current_user, "consulting"),
+        },
+        {
+            "label": "Lead đã gửi báo giá",
+            "value": count_software_leads_by_status(db, current_user, "quoted"),
+        },
+        {
+            "label": "Lead đã chốt",
+            "value": count_software_leads_by_status(db, current_user, "closed"),
+        },
+    ]
     next_modules = [
         "Quản lý sản phẩm",
         "AI review sản phẩm",
@@ -49,6 +68,7 @@ async def dashboard(
             "page_title": "Quản trị",
             "current_user": current_user,
             "stats": stats,
+            "software_stats": software_stats,
             "next_modules": next_modules,
         },
     )

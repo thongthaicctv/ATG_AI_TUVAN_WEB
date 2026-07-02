@@ -27,6 +27,15 @@ body {
     padding: 5rem 0;
 }
 
+.software-hero {
+    background-image:
+        linear-gradient(90deg, rgba(15, 118, 110, 0.92) 0%, rgba(13, 110, 253, 0.72) 58%, rgba(20, 33, 61, 0.2) 100%),
+        url("/static/img/hero-atg-ai-tu-van.png");
+    background-position: center;
+    background-size: cover;
+    color: #fff;
+}
+
 .eyebrow {
     color: #d6e6ff;
     font-size: 0.85rem;
@@ -38,6 +47,7 @@ body {
 .hero-panel,
 .info-card,
 .metric-card,
+.package-card,
 .status-box,
 .form-panel,
 .success-panel,
@@ -118,6 +128,25 @@ body {
     border-radius: 0.5rem;
     font-weight: 600;
     padding: 1rem;
+}
+
+.package-card,
+.feature-check {
+    background: #fff;
+    border: 1px solid var(--atg-border);
+    border-radius: 0.5rem;
+    padding: 1rem;
+}
+
+.package-card p {
+    color: var(--atg-muted);
+}
+
+.feature-check {
+    align-items: center;
+    display: flex;
+    gap: 0.5rem;
+    min-height: 3.25rem;
 }
 
 .status-box {

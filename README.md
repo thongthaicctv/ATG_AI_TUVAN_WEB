@@ -2,7 +2,7 @@
 
 ATG AI Tư Vấn Web là project FastAPI dùng để xây dựng hệ thống web hỗ trợ tư vấn tự động, quản lý đơn tư vấn, tư vấn phần mềm ghi hình camera tự động, tạo báo giá, chốt đơn và hỗ trợ AI viết bài review sản phẩm.
 
-Phase-3 đã bổ sung module đơn tư vấn khách hàng: public form `/tuvan`, lưu đơn tư vấn vào MariaDB, admin xem/lọc/cập nhật đơn, ghi chú nội bộ và lịch sử thay đổi trạng thái.
+Phase-4 đã bổ sung module tư vấn phần mềm ghi hình tự động ATG Smart Recorder: trang giới thiệu `/phan-mem-ghi-hinh`, form `/tuvan-phan-mem-ghi-hinh`, lưu lead phần mềm, tạo đơn tư vấn liên kết và đề xuất gói theo quy tắc.
 
 ## Công nghệ
 
@@ -13,6 +13,7 @@ Phase-3 đã bổ sung module đơn tư vấn khách hàng: public form `/tuvan`
 - Auth: SessionMiddleware
 - Password hash: bcrypt
 - Module đơn tư vấn: public form + admin quản lý
+- Module phần mềm ghi hình: lead form + rule-based package suggestion
 - Cấu hình: `.env`
 - Chạy dev: Uvicorn trên Windows
 
@@ -116,6 +117,9 @@ Lệnh này tạo/cập nhật các bảng:
 - `consultation_orders`
 - `order_notes`
 - `order_status_logs`
+- `software_products`
+- `software_packages`
+- `software_leads`
 
 Nếu gặp lỗi `Access denied for user 'atg_tuvan_app'@'localhost'`, hãy kiểm tra lại `.env` và đảm bảo password trong `DATABASE_URL` trùng với password đã tạo trong MariaDB. Có thể reset user bằng tài khoản quản trị MariaDB:
 
@@ -177,9 +181,13 @@ Sau lần đăng nhập đầu tiên, dashboard sẽ cảnh báo đổi mật kh
 - http://127.0.0.1:8000
 - http://127.0.0.1:8000/health
 - http://127.0.0.1:8000/tuvan
+- http://127.0.0.1:8000/phan-mem-ghi-hinh
+- http://127.0.0.1:8000/tuvan-phan-mem-ghi-hinh
 - http://127.0.0.1:8000/login
 - http://127.0.0.1:8000/admin
 - http://127.0.0.1:8000/admin/consultations
+- http://127.0.0.1:8000/admin/software-leads
+- http://127.0.0.1:8000/admin/software-packages
 
 ## Module đơn tư vấn
 
@@ -219,6 +227,42 @@ Mức độ ưu tiên:
 - `high`: Cao
 - `urgent`: Gấp
 
+## Module tư vấn phần mềm ghi hình
+
+Khách hàng xem giới thiệu ATG Smart Recorder tại:
+
+```text
+http://127.0.0.1:8000/phan-mem-ghi-hinh
+```
+
+Form nhận nhu cầu phần mềm:
+
+```text
+http://127.0.0.1:8000/tuvan-phan-mem-ghi-hinh
+```
+
+Khi gửi form, hệ thống lưu bản ghi `software_leads`, tạo thêm một `consultation_orders` với `source=software_form`, và liên kết hai bản ghi qua `consultation_order_id`.
+
+Quy tắc đề xuất gói:
+
+- Tối đa 4 camera/scanner: `Starter`
+- Tối đa 16 camera/scanner: `Standard`
+- Tối đa 32 camera/scanner: `Pro`
+- Trên 32 camera hoặc scanner: `Enterprise`
+- Nếu cần web index, remote access, MariaDB hoặc multi-user, hệ thống nâng lên một gói.
+
+Admin xử lý lead phần mềm tại:
+
+```text
+http://127.0.0.1:8000/admin/software-leads
+```
+
+Root/admin quản lý gói phần mềm tại:
+
+```text
+http://127.0.0.1:8000/admin/software-packages
+```
+
 ## Ghi chú phase tiếp theo
 
-Phase tiếp theo có thể bổ sung quản lý sản phẩm, báo giá/chốt đơn hoặc AI review sản phẩm.
+Phase tiếp theo có thể bổ sung báo giá/chốt đơn, AI review sản phẩm hoặc API cho OpenClaw.

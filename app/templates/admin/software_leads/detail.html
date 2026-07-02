@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="admin-header py-4">
+    <div class="container d-flex flex-column flex-md-row justify-content-between gap-3">
+        <div>
+            <p class="eyebrow mb-2">Lead phần mềm</p>
+            <h1 class="h2 mb-1">#{{ lead.id }} - {{ lead.customer_name }}</h1>
+            <p class="mb-0">{{ lead.phone }}{% if lead.company_name %} - {{ lead.company_name }}{% endif %}</p>
+        </div>
+        <div class="d-flex align-items-start gap-2">
+            {% if lead.consultation_order %}
+            <a class="btn btn-outline-light" href="/admin/consultations/{{ lead.consultation_order.id }}">Đơn tư vấn</a>
+            {% endif %}
+            <a class="btn btn-light" href="/admin/software-leads">Danh sách</a>
+        </div>
+    </div>
+</section>
+
+<section class="py-4">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="info-card mb-4">
+                    <h2 class="h5 mb-3">Thông tin khách hàng</h2>
+                    <div class="detail-grid">
+                        <span>Họ tên</span><strong>{{ lead.customer_name }}</strong>
+                        <span>Số điện thoại</span><strong>{{ lead.phone }}</strong>
+                        <span>Zalo</span><strong>{{ lead.zalo or "-" }}</strong>
+                        <span>Email</span><strong>{{ lead.email or "-" }}</strong>
+                        <span>Công ty/cửa hàng</span><strong>{{ lead.company_name or "-" }}</strong>
+                        <span>Tỉnh/thành</span><strong>{{ lead.province or "-" }}</strong>
+                        <span>Mô hình</span><strong>{{ lead.business_type or "-" }}</strong>
+                    </div>
+                </div>
+
+                <div class="info-card mb-4">
+                    <h2 class="h5 mb-3">Nhu cầu triển khai</h2>
+                    <div class="detail-grid">
+                        <span>Số camera</span><strong>{{ lead.camera_count }}</strong>
+                        <span>Số scanner</span><strong>{{ lead.scanner_count }}</strong>
+                        <span>Số đơn/ngày</span><strong>{{ lead.orders_per_day if lead.orders_per_day is not none else "-" }}</strong>
+                        <span>Lưu video</span><strong>{{ lead.storage_days if lead.storage_days is not none else "-" }}{% if lead.storage_days is not none %} ngày{% endif %}</strong>
+                        <span>Hãng camera</span><strong>{{ lead.camera_brand or "-" }}</strong>
+                        <span>Web index</span><strong>{{ "Có" if lead.need_web_index else "Không" }}</strong>
+                        <span>Excel report</span><strong>{{ "Có" if lead.need_excel_report else "Không" }}</strong>
+                        <span>Remote access</span><strong>{{ "Có" if lead.need_remote_access else "Không" }}</strong>
+                        <span>MariaDB</span><strong>{{ "Có" if lead.need_mariadb else "Không" }}</strong>
+                        <span>Multi-user</span><strong>{{ "Có" if lead.need_multi_user else "Không" }}</strong>
+                    </div>
+                </div>
+
+                <div class="info-card mb-4">
+                    <h2 class="h5 mb-3">Vấn đề hiện tại</h2>
+                    <p class="preserve-lines mb-0">{{ lead.current_problem or "-" }}</p>
+                </div>
+
+                <div class="info-card">
+                    <h2 class="h5 mb-3">Phân tích rule-based</h2>
+                    <p class="preserve-lines mb-0">{{ lead.ai_analysis or "Chưa có phân tích." }}</p>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="info-card mb-4">
+                    <h2 class="h5 mb-3">Cập nhật xử lý</h2>
+                    <form method="post" action="/admin/software-leads/{{ lead.id }}/update" class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="status_value">Trạng thái</label>
+                            <select class="form-select" id="status_value" name="status_value">
+                                {% for value, label, badge in lead_status_options %}
+                                <option value="{{ value }}" {% if lead.status == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="suggested_package_id">Gói đề xuất</label>
+                            <select class="form-select" id="suggested_package_id" name="suggested_package_id">
+                                <option value="">Chưa chọn</option>
+                                {% for package in packages %}
+                                <option value="{{ package.id }}" {% if lead.suggested_package_id == package.id %}selected{% endif %}>{{ package.package_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="assigned_user_id">Nhân viên phụ trách</label>
+                            <select class="form-select" id="assigned_user_id" name="assigned_user_id">
+                                <option value="">Chưa gán</option>
+                                {% for user in assignable_users %}
+                                <option value="{{ user.id }}" {% if lead.assigned_user_id == user.id %}selected{% endif %}>{{ user.full_name or user.username }} ({{ user.role }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="ai_analysis">Phân tích/tư vấn nội bộ</label>
+                            <textarea class="form-control" id="ai_analysis" name="ai_analysis" rows="6">{{ lead.ai_analysis or "" }}</textarea>
+                        </div>
+                        <div class="col-12">
+                            <button class="btn btn-primary" type="submit">Cập nhật lead</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="info-card mb-4">
+                    <h2 class="h5 mb-3">Tóm tắt</h2>
+                    <p class="mb-2"><span class="badge text-bg-{{ lead_status_badges.get(lead.status, 'secondary') }}">{{ lead_status_labels.get(lead.status, lead.status) }}</span></p>
+                    <p class="mb-2">Gói đề xuất: <strong>{{ lead.suggested_package.package_name if lead.suggested_package else "Chưa chọn" }}</strong></p>
+                    <p class="mb-2">Nhân viên: <strong>{{ lead.assigned_user.full_name or lead.assigned_user.username if lead.assigned_user else "Chưa gán" }}</strong></p>
+                    {% if lead.consultation_order %}
+                    <p class="mb-0">Đơn tư vấn: <strong>{{ lead.consultation_order.order_code }}</strong></p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
