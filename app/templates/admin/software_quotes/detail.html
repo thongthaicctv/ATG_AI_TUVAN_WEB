@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="admin-header py-4 no-print">
+    <div class="container d-flex flex-column flex-md-row justify-content-between gap-3">
+        <div>
+            <p class="eyebrow mb-2">Báo giá phần mềm</p>
+            <h1 class="h2 mb-1">{{ quote.quote_code }}</h1>
+            <p class="mb-0">{{ quote.customer_name }} - {{ quote.phone }}</p>
+        </div>
+        <div class="d-flex align-items-start gap-2">
+            <button class="btn btn-outline-light" type="button" onclick="window.print()">In báo giá</button>
+            <a class="btn btn-outline-light" href="/admin/software-leads/{{ quote.lead_id }}">Quay lại lead</a>
+            <a class="btn btn-light" href="/admin/software-quotes">Danh sách</a>
+        </div>
+    </div>
+</section>
+
+<section class="py-4">
+    <div class="container">
+        <div class="row g-4 no-print">
+            <div class="col-lg-8">
+                <div class="form-panel mb-4">
+                    <h2 class="h5 mb-3">Cập nhật báo giá</h2>
+                    {% if errors %}
+                    <div class="alert alert-danger">
+                        {% for error in errors %}
+                        <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <form method="post" action="/admin/software-quotes/{{ quote.id }}/update" class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="package_id">Gói phần mềm</label>
+                            <select class="form-select" id="package_id" name="package_id" {% if not can_manage_quotes %}disabled{% endif %}>
+                                <option value="">Chưa chọn</option>
+                                {% for package in packages %}
+                                <option value="{{ package.id }}" {% if quote.package_id == package.id %}selected{% endif %}>{{ package.package_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="max_camera">Camera</label>
+                            <input class="form-control" id="max_camera" name="max_camera" type="number" min="0" value="{{ quote.max_camera }}" {% if not can_manage_quotes %}disabled{% endif %}>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="max_scanner">Scanner</label>
+                            <input class="form-control" id="max_scanner" name="max_scanner" type="number" min="0" value="{{ quote.max_scanner }}" {% if not can_manage_quotes %}disabled{% endif %}>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="license_days">License ngày</label>
+                            <input class="form-control" id="license_days" name="license_days" type="number" min="0" value="{{ quote.license_days }}" {% if not can_manage_quotes %}disabled{% endif %}>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="software_price">Giá phần mềm</label>
+                            <input class="form-control" id="software_price" name="software_price" type="number" min="0" step="0.01" value="{{ quote.software_price }}" {% if not can_manage_quotes %}disabled{% endif %}>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="setup_fee">Phí cài đặt</label>
+                            <input class="form-control" id="setup_fee" name="setup_fee" type="number" min="0" step="0.01" value="{{ quote.setup_fee }}" {% if not can_manage_quotes %}disabled{% endif %}>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="customization_fee">Phí tùy biến</label>
+                            <input class="form-control" id="customization_fee" name="customization_fee" type="number" min="0" step="0.01" value="{{ quote.customization_fee }}" {% if not can_manage_quotes %}disabled{% endif %}>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="maintenance_fee">Phí bảo trì</label>
+                            <input class="form-control" id="maintenance_fee" name="maintenance_fee" type="number" min="0" step="0.01" value="{{ quote.maintenance_fee }}" {% if not can_manage_quotes %}disabled{% endif %}>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="discount">Chiết khấu</label>
+                            <input class="form-control" id="discount" name="discount" type="number" min="0" step="0.01" value="{{ quote.discount }}" {% if not can_manage_quotes %}disabled{% endif %}>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="note">Ghi chú</label>
+                            <textarea class="form-control" id="note" name="note" rows="3" {% if not can_manage_quotes %}disabled{% endif %}>{{ quote.note or "" }}</textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <h3 class="h6 mb-3">Hạng mục báo giá</h3>
+                            <div class="table-responsive">
+                                <table class="table table-sm align-middle quote-items-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Hạng mục</th>
+                                            <th style="width: 100px;">SL</th>
+                                            <th style="width: 150px;">Đơn giá</th>
+                                            <th style="width: 210px;">Ghi chú</th>
+                                            <th style="width: 80px;">Xóa</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for item in quote.items %}
+                                        <tr>
+                                            <td>
+                                                <input type="hidden" name="item_id" value="{{ item.id }}">
+                                                <input class="form-control form-control-sm" name="item_name" value="{{ item.item_name }}" {% if not can_manage_quotes %}disabled{% endif %}>
+                                            </td>
+                                            <td><input class="form-control form-control-sm" name="quantity" type="number" min="0" value="{{ item.quantity }}" {% if not can_manage_quotes %}disabled{% endif %}></td>
+                                            <td><input class="form-control form-control-sm" name="unit_price" type="number" min="0" step="0.01" value="{{ item.unit_price }}" {% if not can_manage_quotes %}disabled{% endif %}></td>
+                                            <td><input class="form-control form-control-sm" name="item_note" value="{{ item.note or '' }}" {% if not can_manage_quotes %}disabled{% endif %}></td>
+                                            <td class="text-center">
+                                                <input class="form-check-input" type="checkbox" name="delete_item_id" value="{{ item.id }}" {% if not can_manage_quotes %}disabled{% endif %}>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                        {% for index in range(3) %}
+                                        <tr>
+                                            <td>
+                                                <input type="hidden" name="item_id" value="">
+                                                <input class="form-control form-control-sm" name="item_name" placeholder="Thêm hạng mục" {% if not can_manage_quotes %}disabled{% endif %}>
+                                            </td>
+                                            <td><input class="form-control form-control-sm" name="quantity" type="number" min="0" value="1" {% if not can_manage_quotes %}disabled{% endif %}></td>
+                                            <td><input class="form-control form-control-sm" name="unit_price" type="number" min="0" step="0.01" value="0" {% if not can_manage_quotes %}disabled{% endif %}></td>
+                                            <td><input class="form-control form-control-sm" name="item_note" {% if not can_manage_quotes %}disabled{% endif %}></td>
+                                            <td></td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        {% if can_manage_quotes %}
+                        <div class="col-12">
+                            <button class="btn btn-primary" type="submit">Cập nhật báo giá</button>
+                        </div>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="info-card mb-4">
+                    <h2 class="h5 mb-3">Trạng thái</h2>
+                    <p class="mb-3"><span class="badge text-bg-{{ quote_status_badges.get(quote.status, 'secondary') }}">{{ quote_status_labels.get(quote.status, quote.status) }}</span></p>
+                    {% if can_manage_quotes %}
+                    <form method="post" action="/admin/software-quotes/{{ quote.id }}/status" class="d-flex gap-2">
+                        <select class="form-select" name="status_value">
+                            {% for value, label, badge in quote_status_options %}
+                            <option value="{{ value }}" {% if quote.status == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        <button class="btn btn-primary" type="submit">Đổi</button>
+                    </form>
+                    {% endif %}
+                </div>
+                <div class="info-card mb-4">
+                    <h2 class="h5 mb-3">Liên kết</h2>
+                    <p class="mb-2">Lead: <a href="/admin/software-leads/{{ quote.lead_id }}">#{{ quote.lead_id }}</a></p>
+                    {% if quote.lead.consultation_order %}
+                    <p class="mb-0">Đơn tư vấn: <a href="/admin/consultations/{{ quote.lead.consultation_order.id }}">{{ quote.lead.consultation_order.order_code }}</a></p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="quote-paper mt-4">
+            <div class="d-flex flex-column flex-md-row justify-content-between gap-3 quote-head">
+                <div>
+                    <p class="eyebrow text-primary mb-2">ATG Smart Recorder</p>
+                    <h2 class="h3 mb-1">BÁO GIÁ PHẦN MỀM GHI HÌNH TỰ ĐỘNG</h2>
+                    <p class="mb-0">Mã báo giá: <strong>{{ quote.quote_code }}</strong></p>
+                </div>
+                <div class="text-md-end">
+                    <p class="mb-1">Ngày tạo: {{ quote.created_at.strftime("%d/%m/%Y") if quote.created_at else "-" }}</p>
+                    <span class="badge text-bg-{{ quote_status_badges.get(quote.status, 'secondary') }}">{{ quote_status_labels.get(quote.status, quote.status) }}</span>
+                </div>
+            </div>
+
+            <div class="row g-4 my-3">
+                <div class="col-md-6">
+                    <h3 class="h6">Thông tin khách hàng</h3>
+                    <div class="detail-grid">
+                        <span>Khách hàng</span><strong>{{ quote.customer_name }}</strong>
+                        <span>Số điện thoại</span><strong>{{ quote.phone }}</strong>
+                        <span>Công ty</span><strong>{{ quote.company_name or "-" }}</strong>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <h3 class="h6">Thông tin gói</h3>
+                    <div class="detail-grid">
+                        <span>Gói phần mềm</span><strong>{{ quote.package.package_name if quote.package else "-" }}</strong>
+                        <span>Camera/scanner</span><strong>{{ quote.max_camera }} / {{ quote.max_scanner }}</strong>
+                        <span>License</span><strong>{{ quote.license_days }} ngày</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table quote-table">
+                    <thead>
+                        <tr>
+                            <th>Hạng mục</th>
+                            <th class="text-center">SL</th>
+                            <th class="text-end">Đơn giá</th>
+                            <th class="text-end">Thành tiền</th>
+                            <th>Ghi chú</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in quote.items %}
+                        <tr>
+                            <td>{{ item.item_name }}</td>
+                            <td class="text-center">{{ item.quantity }}</td>
+                            <td class="text-end">{{ item.unit_price | vnd }}</td>
+                            <td class="text-end">{{ item.total_price | vnd }}</td>
+                            <td>{{ item.note or "" }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted">Chưa có hạng mục báo giá.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-7">
+                    <h3 class="h6">Ghi chú</h3>
+                    <p class="preserve-lines">{{ quote.note or "Báo giá có thể điều chỉnh theo khảo sát thực tế và yêu cầu triển khai chi tiết." }}</p>
+                </div>
+                <div class="col-md-5">
+                    <div class="quote-total-box">
+                        <div><span>Giá phần mềm</span><strong>{{ quote.software_price | vnd }}</strong></div>
+                        <div><span>Phí cài đặt</span><strong>{{ quote.setup_fee | vnd }}</strong></div>
+                        <div><span>Phí tùy biến</span><strong>{{ quote.customization_fee | vnd }}</strong></div>
+                        <div><span>Phí bảo trì</span><strong>{{ quote.maintenance_fee | vnd }}</strong></div>
+                        <div><span>Chiết khấu</span><strong>- {{ quote.discount | vnd }}</strong></div>
+                        <div class="quote-grand-total"><span>Tổng cộng</span><strong>{{ quote.total_amount | vnd }}</strong></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -60,6 +60,7 @@ LEAD_STATUS_OPTIONS = [
     ("consulting", "Đang tư vấn", "warning"),
     ("waiting_customer", "Chờ khách bổ sung", "secondary"),
     ("quoted", "Đã gửi báo giá", "dark"),
+    ("waiting_payment", "Chờ thanh toán", "warning"),
     ("closed", "Đã chốt", "success"),
     ("not_potential", "Không tiềm năng", "light"),
     ("cancelled", "Hủy", "danger"),

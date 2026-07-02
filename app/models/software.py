@@ -44,6 +44,7 @@ class SoftwarePackage(Base):
 
     product = relationship("SoftwareProduct", back_populates="packages")
     leads = relationship("SoftwareLead", back_populates="suggested_package")
+    quotes = relationship("SoftwareQuote", back_populates="package")
 
 
 class SoftwareLead(Base):
@@ -84,3 +85,61 @@ class SoftwareLead(Base):
     consultation_order = relationship("ConsultationOrder")
     suggested_package = relationship("SoftwarePackage", back_populates="leads")
     assigned_user = relationship("User", foreign_keys=[assigned_user_id])
+    quotes = relationship(
+        "SoftwareQuote",
+        back_populates="lead",
+        cascade="all, delete-orphan",
+        order_by="desc(SoftwareQuote.created_at)",
+    )
+
+
+class SoftwareQuote(Base):
+    __tablename__ = "software_quotes"
+
+    id = Column(Integer, primary_key=True, autoincrement=True, index=True)
+    lead_id = Column(Integer, ForeignKey("software_leads.id"), nullable=False, index=True)
+    quote_code = Column(String(50), unique=True, nullable=False, index=True)
+    customer_name = Column(String(255), nullable=False)
+    phone = Column(String(50), nullable=False)
+    company_name = Column(String(255), nullable=True)
+    package_id = Column(Integer, ForeignKey("software_packages.id"), nullable=True)
+    max_camera = Column(Integer, nullable=False, default=0)
+    max_scanner = Column(Integer, nullable=False, default=0)
+    license_days = Column(Integer, nullable=False, default=365)
+    software_price = Column(Numeric(15, 2), nullable=False, default=0)
+    setup_fee = Column(Numeric(15, 2), nullable=False, default=0)
+    customization_fee = Column(Numeric(15, 2), nullable=False, default=0)
+    maintenance_fee = Column(Numeric(15, 2), nullable=False, default=0)
+    discount = Column(Numeric(15, 2), nullable=False, default=0)
+    total_amount = Column(Numeric(15, 2), nullable=False, default=0)
+    note = Column(Text, nullable=True)
+    status = Column(String(50), nullable=False, default="draft", index=True)
+    created_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_at = Column(DateTime, nullable=False, default=utc_now)
+    updated_at = Column(DateTime, nullable=False, default=utc_now, onupdate=utc_now)
+
+    lead = relationship("SoftwareLead", back_populates="quotes")
+    package = relationship("SoftwarePackage", back_populates="quotes")
+    creator = relationship("User", foreign_keys=[created_by])
+    items = relationship(
+        "SoftwareQuoteItem",
+        back_populates="quote",
+        cascade="all, delete-orphan",
+        order_by="SoftwareQuoteItem.id.asc()",
+    )
+
+
+class SoftwareQuoteItem(Base):
+    __tablename__ = "software_quote_items"
+
+    id = Column(Integer, primary_key=True, autoincrement=True, index=True)
+    quote_id = Column(Integer, ForeignKey("software_quotes.id"), nullable=False, index=True)
+    item_name = Column(String(255), nullable=False)
+    quantity = Column(Integer, nullable=False, default=1)
+    unit_price = Column(Numeric(15, 2), nullable=False, default=0)
+    total_price = Column(Numeric(15, 2), nullable=False, default=0)
+    note = Column(Text, nullable=True)
+    created_at = Column(DateTime, nullable=False, default=utc_now)
+    updated_at = Column(DateTime, nullable=False, default=utc_now, onupdate=utc_now)
+
+    quote = relationship("SoftwareQuote", back_populates="items")

@@ -2,7 +2,7 @@
 
 ATG AI Tư Vấn Web là project FastAPI dùng để xây dựng hệ thống web hỗ trợ tư vấn tự động, quản lý đơn tư vấn, tư vấn phần mềm ghi hình camera tự động, tạo báo giá, chốt đơn và hỗ trợ AI viết bài review sản phẩm.
 
-Phase-4 đã bổ sung module tư vấn phần mềm ghi hình tự động ATG Smart Recorder: trang giới thiệu `/phan-mem-ghi-hinh`, form `/tuvan-phan-mem-ghi-hinh`, lưu lead phần mềm, tạo đơn tư vấn liên kết và đề xuất gói theo quy tắc.
+Phase-5 đã bổ sung module tạo báo giá phần mềm ghi hình tự động ATG Smart Recorder: tạo báo giá từ lead phần mềm, tự lấy thông tin khách/gói đề xuất, tính tổng tiền, quản lý trạng thái báo giá và hiển thị bản báo giá HTML có thể in từ admin.
 
 ## Công nghệ
 
@@ -14,6 +14,7 @@ Phase-4 đã bổ sung module tư vấn phần mềm ghi hình tự động ATG 
 - Password hash: bcrypt
 - Module đơn tư vấn: public form + admin quản lý
 - Module phần mềm ghi hình: lead form + rule-based package suggestion
+- Module báo giá phần mềm: tạo báo giá từ lead + quản lý hạng mục báo giá
 - Cấu hình: `.env`
 - Chạy dev: Uvicorn trên Windows
 
@@ -120,6 +121,8 @@ Lệnh này tạo/cập nhật các bảng:
 - `software_products`
 - `software_packages`
 - `software_leads`
+- `software_quotes`
+- `software_quote_items`
 
 Nếu gặp lỗi `Access denied for user 'atg_tuvan_app'@'localhost'`, hãy kiểm tra lại `.env` và đảm bảo password trong `DATABASE_URL` trùng với password đã tạo trong MariaDB. Có thể reset user bằng tài khoản quản trị MariaDB:
 
@@ -187,6 +190,7 @@ Sau lần đăng nhập đầu tiên, dashboard sẽ cảnh báo đổi mật kh
 - http://127.0.0.1:8000/admin
 - http://127.0.0.1:8000/admin/consultations
 - http://127.0.0.1:8000/admin/software-leads
+- http://127.0.0.1:8000/admin/software-quotes
 - http://127.0.0.1:8000/admin/software-packages
 
 ## Module đơn tư vấn
@@ -263,6 +267,52 @@ Root/admin quản lý gói phần mềm tại:
 http://127.0.0.1:8000/admin/software-packages
 ```
 
+## Module báo giá phần mềm
+
+Root/admin tạo báo giá từ trang chi tiết lead phần mềm:
+
+```text
+http://127.0.0.1:8000/admin/software-leads/{id}
+```
+
+Nút `Tạo báo giá` mở form:
+
+```text
+http://127.0.0.1:8000/admin/software-leads/{id}/create-quote
+```
+
+Danh sách báo giá phần mềm:
+
+```text
+http://127.0.0.1:8000/admin/software-quotes
+```
+
+Mã báo giá được sinh tự động theo dạng:
+
+```text
+BGPMYYYYMMDD-0001
+```
+
+Tổng tiền báo giá:
+
+```text
+total_amount = software_price + setup_fee + customization_fee + maintenance_fee - discount
+```
+
+Nếu kết quả nhỏ hơn `0`, hệ thống đặt tổng tiền bằng `0`.
+
+Trạng thái báo giá:
+
+- `draft`: Bản nháp
+- `sent`: Đã gửi
+- `accepted`: Khách đồng ý
+- `rejected`: Khách từ chối
+- `expired`: Hết hạn
+- `cancelled`: Hủy
+
+Khi báo giá chuyển sang `sent`, lead phần mềm được cập nhật sang `quoted`.
+Khi báo giá chuyển sang `accepted`, lead phần mềm được cập nhật sang `waiting_payment`.
+
 ## Ghi chú phase tiếp theo
 
-Phase tiếp theo có thể bổ sung báo giá/chốt đơn, AI review sản phẩm hoặc API cho OpenClaw.
+Phase tiếp theo có thể bổ sung link báo giá public cho khách, bước thanh toán/chốt đơn, AI review sản phẩm hoặc API cho OpenClaw.

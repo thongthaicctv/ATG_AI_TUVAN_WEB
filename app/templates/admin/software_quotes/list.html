@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="admin-header py-4">
+    <div class="container d-flex flex-column flex-md-row justify-content-between gap-3">
+        <div>
+            <p class="eyebrow mb-2">Admin</p>
+            <h1 class="h2 mb-0">Báo giá phần mềm</h1>
+        </div>
+        <a class="btn btn-light align-self-md-start" href="/admin/software-leads">Lead phần mềm</a>
+    </div>
+</section>
+
+<section class="py-4">
+    <div class="container">
+        <div class="info-card mb-4 no-print">
+            <form class="row g-3" method="get" action="/admin/software-quotes">
+                <div class="col-lg-3">
+                    <label class="form-label" for="keyword">Từ khóa</label>
+                    <input class="form-control" id="keyword" name="keyword" type="search" value="{{ filters.keyword }}" placeholder="Mã, tên, SĐT, công ty">
+                </div>
+                <div class="col-md-3 col-lg-2">
+                    <label class="form-label" for="status_filter">Trạng thái</label>
+                    <select class="form-select" id="status_filter" name="status_filter">
+                        <option value="">Tất cả</option>
+                        {% for value, label, badge in quote_status_options %}
+                        <option value="{{ value }}" {% if filters.status_filter == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3 col-lg-2">
+                    <label class="form-label" for="package_filter">Gói</label>
+                    <select class="form-select" id="package_filter" name="package_filter">
+                        <option value="">Tất cả</option>
+                        {% for package in packages %}
+                        <option value="{{ package.id }}" {% if filters.package_filter|string == package.id|string %}selected{% endif %}>{{ package.package_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3 col-lg-2">
+                    <label class="form-label" for="created_from">Từ ngày</label>
+                    <input class="form-control" id="created_from" name="created_from" type="date" value="{{ filters.created_from }}">
+                </div>
+                <div class="col-md-3 col-lg-2">
+                    <label class="form-label" for="created_to">Đến ngày</label>
+                    <input class="form-control" id="created_to" name="created_to" type="date" value="{{ filters.created_to }}">
+                </div>
+                <div class="col-lg-1 d-flex align-items-end gap-2">
+                    <button class="btn btn-primary w-100" type="submit">Lọc</button>
+                    <a class="btn btn-outline-secondary" href="/admin/software-quotes">Xóa</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="table-shell">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Mã báo giá</th>
+                            <th>Khách hàng</th>
+                            <th>Số điện thoại</th>
+                            <th>Công ty</th>
+                            <th>Gói</th>
+                            <th>Tổng tiền</th>
+                            <th>Trạng thái</th>
+                            <th>Người tạo</th>
+                            <th>Ngày tạo</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for quote in quotes %}
+                        <tr>
+                            <td><strong>{{ quote.quote_code }}</strong></td>
+                            <td>{{ quote.customer_name }}</td>
+                            <td>{{ quote.phone }}</td>
+                            <td>{{ quote.company_name or "-" }}</td>
+                            <td>{{ quote.package.package_name if quote.package else "-" }}</td>
+                            <td>{{ quote.total_amount | vnd }}</td>
+                            <td><span class="badge text-bg-{{ quote_status_badges.get(quote.status, 'secondary') }}">{{ quote_status_labels.get(quote.status, quote.status) }}</span></td>
+                            <td>{{ quote.creator.full_name or quote.creator.username if quote.creator else "-" }}</td>
+                            <td>{{ quote.created_at.strftime("%d/%m/%Y %H:%M") if quote.created_at else "-" }}</td>
+                            <td><a class="btn btn-sm btn-outline-primary" href="/admin/software-quotes/{{ quote.id }}">Xem</a></td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="10" class="text-center text-muted py-4">Chưa có báo giá phần mềm phù hợp.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

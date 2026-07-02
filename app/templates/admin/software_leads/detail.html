@@ -12,6 +12,9 @@
             {% if lead.consultation_order %}
             <a class="btn btn-outline-light" href="/admin/consultations/{{ lead.consultation_order.id }}">Đơn tư vấn</a>
             {% endif %}
+            {% if can_manage_packages %}
+            <a class="btn btn-outline-light" href="/admin/software-leads/{{ lead.id }}/create-quote">Tạo báo giá</a>
+            {% endif %}
             <a class="btn btn-light" href="/admin/software-leads">Danh sách</a>
         </div>
     </div>
@@ -58,6 +61,38 @@
                 <div class="info-card">
                     <h2 class="h5 mb-3">Phân tích rule-based</h2>
                     <p class="preserve-lines mb-0">{{ lead.ai_analysis or "Chưa có phân tích." }}</p>
+                </div>
+
+                <div class="info-card mt-4">
+                    <h2 class="h5 mb-3">Báo giá phần mềm</h2>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Mã</th>
+                                    <th>Gói</th>
+                                    <th>Tổng tiền</th>
+                                    <th>Trạng thái</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for quote in lead.quotes %}
+                                <tr>
+                                    <td><strong>{{ quote.quote_code }}</strong></td>
+                                    <td>{{ quote.package.package_name if quote.package else "-" }}</td>
+                                    <td>{{ quote.total_amount | vnd }}</td>
+                                    <td>{{ quote.status }}</td>
+                                    <td><a class="btn btn-sm btn-outline-primary" href="/admin/software-quotes/{{ quote.id }}">Xem</a></td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-muted text-center py-3">Chưa có báo giá.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 

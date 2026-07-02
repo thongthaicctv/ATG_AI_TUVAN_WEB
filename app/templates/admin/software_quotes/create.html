@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="admin-header py-4">
+    <div class="container d-flex flex-column flex-md-row justify-content-between gap-3">
+        <div>
+            <p class="eyebrow mb-2">Tạo báo giá phần mềm</p>
+            <h1 class="h2 mb-1">Lead #{{ lead.id }} - {{ lead.customer_name }}</h1>
+            <p class="mb-0">{{ lead.phone }}{% if lead.company_name %} - {{ lead.company_name }}{% endif %}</p>
+        </div>
+        <a class="btn btn-light align-self-md-start" href="/admin/software-leads/{{ lead.id }}">Quay lại lead</a>
+    </div>
+</section>
+
+<section class="py-4">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="info-card">
+                    <h2 class="h5 mb-3">Thông tin lấy từ lead</h2>
+                    <div class="detail-grid">
+                        <span>Khách hàng</span><strong>{{ lead.customer_name }}</strong>
+                        <span>Số điện thoại</span><strong>{{ lead.phone }}</strong>
+                        <span>Công ty</span><strong>{{ lead.company_name or "-" }}</strong>
+                        <span>Gói đề xuất</span><strong>{{ lead.suggested_package.package_name if lead.suggested_package else "-" }}</strong>
+                        <span>Camera</span><strong>{{ lead.camera_count }}</strong>
+                        <span>Scanner</span><strong>{{ lead.scanner_count }}</strong>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-8">
+                <div class="form-panel">
+                    {% if errors %}
+                    <div class="alert alert-danger">
+                        {% for error in errors %}
+                        <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <form method="post" action="/admin/software-leads/{{ lead.id }}/create-quote" class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="package_id">Gói phần mềm</label>
+                            <select class="form-select" id="package_id" name="package_id">
+                                <option value="">Chưa chọn</option>
+                                {% for package in packages %}
+                                <option value="{{ package.id }}" {% if form_data.package_id|string == package.id|string %}selected{% endif %}>{{ package.package_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="max_camera">Số camera</label>
+                            <input class="form-control" id="max_camera" name="max_camera" type="number" min="0" value="{{ form_data.max_camera }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="max_scanner">Số scanner</label>
+                            <input class="form-control" id="max_scanner" name="max_scanner" type="number" min="0" value="{{ form_data.max_scanner }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="license_days">Thời hạn license</label>
+                            <input class="form-control" id="license_days" name="license_days" type="number" min="0" value="{{ form_data.license_days }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="software_price">Giá phần mềm</label>
+                            <input class="form-control" id="software_price" name="software_price" type="number" min="0" step="0.01" value="{{ form_data.software_price }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="setup_fee">Phí cài đặt</label>
+                            <input class="form-control" id="setup_fee" name="setup_fee" type="number" min="0" step="0.01" value="{{ form_data.setup_fee }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="customization_fee">Phí tùy biến</label>
+                            <input class="form-control" id="customization_fee" name="customization_fee" type="number" min="0" step="0.01" value="{{ form_data.customization_fee }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="maintenance_fee">Phí bảo trì</label>
+                            <input class="form-control" id="maintenance_fee" name="maintenance_fee" type="number" min="0" step="0.01" value="{{ form_data.maintenance_fee }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="discount">Chiết khấu</label>
+                            <input class="form-control" id="discount" name="discount" type="number" min="0" step="0.01" value="{{ form_data.discount }}">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="note">Ghi chú báo giá</label>
+                            <textarea class="form-control" id="note" name="note" rows="4">{{ form_data.note or "" }}</textarea>
+                        </div>
+                        <div class="col-12 d-flex flex-column flex-sm-row gap-2">
+                            <button class="btn btn-primary" type="submit">Tạo báo giá</button>
+                            <a class="btn btn-outline-secondary" href="/admin/software-leads/{{ lead.id }}">Hủy</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

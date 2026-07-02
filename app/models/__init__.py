@@ -1,5 +1,11 @@
 from app.models.consultation import ConsultationOrder, OrderNote, OrderStatusLog
-from app.models.software import SoftwareLead, SoftwarePackage, SoftwareProduct
+from app.models.software import (
+    SoftwareLead,
+    SoftwarePackage,
+    SoftwareProduct,
+    SoftwareQuote,
+    SoftwareQuoteItem,
+)
 from app.models.user import User
 
 __all__ = [
@@ -9,5 +15,7 @@ __all__ = [
     "SoftwareLead",
     "SoftwarePackage",
     "SoftwareProduct",
+    "SoftwareQuote",
+    "SoftwareQuoteItem",
     "User",
 ]

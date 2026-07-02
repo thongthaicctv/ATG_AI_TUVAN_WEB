@@ -15,6 +15,17 @@ templates = Jinja2Templates(
 settings = get_settings()
 
 
+def format_vnd(value) -> str:
+    try:
+        amount = float(value or 0)
+    except (TypeError, ValueError):
+        amount = 0
+    return f"{amount:,.0f}".replace(",", ".") + " VNĐ"
+
+
+templates.env.filters["vnd"] = format_vnd
+
+
 @router.get("/", response_class=HTMLResponse)
 async def index(request: Request):
     features = [

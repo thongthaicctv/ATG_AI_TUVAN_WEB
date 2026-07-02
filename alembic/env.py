@@ -14,6 +14,8 @@ from app.models import (
     SoftwareLead,
     SoftwarePackage,
     SoftwareProduct,
+    SoftwareQuote,
+    SoftwareQuoteItem,
     User,
 )
 
