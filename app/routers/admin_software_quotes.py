@@ -9,6 +9,10 @@ from app.core.database import get_db
 from app.models.user import User
 from app.routers.public import templates
 from app.services.software_consulting_service import list_all_packages
+from app.services.software_deployment_service import (
+    create_deployment_from_quote,
+    get_deployment_for_quote,
+)
 from app.services.software_quote_service import (
     QUOTE_STATUS_BADGES,
     QUOTE_STATUS_LABELS,
@@ -182,6 +186,7 @@ async def software_quote_detail(
             "page_title": f"Báo giá {quote.quote_code}",
             "quote": quote,
             "public_quote_url": build_public_quote_url(settings.site_url, quote),
+            "deployment_order": get_deployment_for_quote(db, quote.id),
             "packages": list_all_packages(db),
             "errors": [],
         }
@@ -212,6 +217,8 @@ async def software_quote_update(
             {
                 "page_title": f"Báo giá {quote.quote_code}",
                 "quote": quote,
+                "public_quote_url": build_public_quote_url(settings.site_url, quote),
+                "deployment_order": get_deployment_for_quote(db, quote.id),
                 "packages": list_all_packages(db),
                 "errors": str(exc).splitlines(),
             }
@@ -225,6 +232,48 @@ async def software_quote_update(
 
     return RedirectResponse(
         url=f"/admin/software-quotes/{quote_id}",
+        status_code=status.HTTP_303_SEE_OTHER,
+    )
+
+
+@router.post("/software-quotes/{quote_id}/create-deployment")
+async def software_quote_create_deployment(
+    request: Request,
+    quote_id: int,
+    current_user: User = Depends(require_login),
+    db: Session = Depends(get_db),
+):
+    if not can_manage_software_quotes(current_user):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
+    quote = get_software_quote_for_user(db, quote_id, current_user)
+    if not quote:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+
+    try:
+        deployment = create_deployment_from_quote(db, quote, current_user)
+    except (SQLAlchemyError, ValueError) as exc:
+        db.rollback()
+        quote = ensure_public_token(db, quote)
+        context = quote_admin_context(current_user)
+        context.update(
+            {
+                "page_title": f"Báo giá {quote.quote_code}",
+                "quote": quote,
+                "public_quote_url": build_public_quote_url(settings.site_url, quote),
+                "deployment_order": get_deployment_for_quote(db, quote.id),
+                "packages": list_all_packages(db),
+                "errors": str(exc).splitlines(),
+            }
+        )
+        return templates.TemplateResponse(
+            request,
+            "admin/software_quotes/detail.html",
+            context,
+            status_code=status.HTTP_400_BAD_REQUEST,
+        )
+
+    return RedirectResponse(
+        url=f"/admin/software-deployments/{deployment.id}",
         status_code=status.HTTP_303_SEE_OTHER,
     )
 

@@ -32,6 +32,7 @@
                     <a class="btn btn-primary" href="/admin/consultations">Đơn tư vấn</a>
                     <a class="btn btn-outline-primary" href="/admin/software-leads">Lead phần mềm</a>
                     <a class="btn btn-outline-primary" href="/admin/software-quotes">Báo giá phần mềm</a>
+                    <a class="btn btn-outline-primary" href="/admin/software-deployments">Triển khai phần mềm</a>
                     <a class="btn btn-outline-primary" href="/admin/software-packages">Gói phần mềm</a>
                     <a class="btn btn-outline-primary" href="/change-password">Đổi mật khẩu</a>
                     <a class="btn btn-outline-danger" href="/logout">Logout</a>
@@ -69,6 +70,18 @@
                 <div class="metric-card">
                     <span>{{ item.label }}</span>
                     <strong>{{ item.value | vnd if item.is_money else item.value }}</strong>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <h2 class="h5 mb-3">Triển khai và license phần mềm</h2>
+        <div class="row g-4 mb-4">
+            {% for item in deployment_stats %}
+            <div class="col-md-6 col-xl-3">
+                <div class="metric-card">
+                    <span>{{ item.label }}</span>
+                    <strong>{{ item.value }}</strong>
                 </div>
             </div>
             {% endfor %}

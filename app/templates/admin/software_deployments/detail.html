@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% set can_issue_license = deployment.payment_status == "paid" and deployment.machine_id and not deployment.license_key %}
+{% set has_license = deployment.license_key and deployment.expire_date %}
+{% set license_expired = deployment.expire_date and deployment.expire_date < today_date %}
+<section class="admin-header py-4">
+    <div class="container d-flex flex-column flex-md-row justify-content-between gap-3">
+        <div>
+            <p class="eyebrow mb-2">Triển khai phần mềm</p>
+            <h1 class="h2 mb-1">Đơn triển khai #{{ deployment.id }}</h1>
+            <p class="mb-0">{{ deployment.customer_name }} - {{ deployment.phone }}</p>
+        </div>
+        <div class="d-flex align-items-start gap-2">
+            <a class="btn btn-outline-light" href="/admin/software-quotes/{{ deployment.quote_id }}">Báo giá</a>
+            <a class="btn btn-outline-light" href="/admin/software-leads/{{ deployment.lead_id }}">Lead</a>
+            <a class="btn btn-light" href="/admin/software-deployments">Danh sách</a>
+        </div>
+    </div>
+</section>
+
+<section class="py-4">
+    <div class="container">
+        {% if can_issue_license %}
+        <div class="alert alert-warning">
+            Khách đã thanh toán và đã có Machine ID. Có thể cấp license.
+        </div>
+        {% endif %}
+        {% if has_license %}
+        <div class="alert alert-success d-flex flex-column flex-md-row justify-content-between gap-2">
+            <span>Đã có license.</span>
+            {% if license_expired %}
+            <span class="badge text-bg-danger align-self-start">License đã hết hạn</span>
+            {% else %}
+            <span class="badge text-bg-success align-self-start">Hết hạn {{ deployment.expire_date.strftime("%d/%m/%Y") }}</span>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="form-panel">
+                    <h2 class="h5 mb-3">Cập nhật triển khai</h2>
+                    {% if errors %}
+                    <div class="alert alert-danger">
+                        {% for error in errors %}
+                        <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <form method="post" action="/admin/software-deployments/{{ deployment.id }}/update" class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="payment_status">Trạng thái thanh toán</label>
+                            <select class="form-select" id="payment_status" name="payment_status" {% if not can_manage_deployments %}disabled{% endif %}>
+                                {% for value, label, badge in payment_status_options %}
+                                <option value="{{ value }}" {% if deployment.payment_status == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="deployment_status">Trạng thái triển khai</label>
+                            <select class="form-select" id="deployment_status" name="deployment_status">
+                                {% for value, label, badge in deployment_status_options %}
+                                <option value="{{ value }}" {% if deployment.deployment_status == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="machine_id">Machine ID</label>
+                            <input class="form-control" id="machine_id" name="machine_id" value="{{ deployment.machine_id or '' }}" {% if not can_manage_deployments %}disabled{% endif %}>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="expire_date">Ngày hết hạn license</label>
+                            <input class="form-control" id="expire_date" name="expire_date" type="date" value="{{ deployment.expire_date.isoformat() if deployment.expire_date else '' }}" {% if not can_manage_deployments %}disabled{% endif %}>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="assigned_user_id">Người phụ trách</label>
+                            <select class="form-select" id="assigned_user_id" name="assigned_user_id" {% if not can_manage_deployments %}disabled{% endif %}>
+                                <option value="">Chưa gán</option>
+                                {% for user in assignable_users %}
+                                <option value="{{ user.id }}" {% if deployment.assigned_user_id == user.id %}selected{% endif %}>{{ user.full_name or user.username }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Quyền license</label>
+                            <div class="detail-grid compact-grid">
+                                <span>Camera</span><strong>{{ deployment.max_camera }}</strong>
+                                <span>Scanner</span><strong>{{ deployment.max_scanner }}</strong>
+                                <span>Số ngày</span><strong>{{ deployment.license_days }}</strong>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="license_key">License key</label>
+                            <textarea class="form-control license-key-box" id="license_key" name="license_key" rows="4" {% if not can_manage_deployments %}disabled{% endif %}>{{ deployment.license_key or "" }}</textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="note">Ghi chú triển khai</label>
+                            <textarea class="form-control" id="note" name="note" rows="4">{{ deployment.note or "" }}</textarea>
+                        </div>
+                        <div class="col-12">
+                            <button class="btn btn-primary" type="submit">Cập nhật đơn triển khai</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="info-card mb-4">
+                    <h2 class="h5 mb-3">Trạng thái</h2>
+                    <p class="mb-2">Thanh toán: <span class="badge text-bg-{{ payment_status_badges.get(deployment.payment_status, 'secondary') }}">{{ payment_status_labels.get(deployment.payment_status, deployment.payment_status) }}</span></p>
+                    <p class="mb-0">Triển khai: <span class="badge text-bg-{{ deployment_status_badges.get(deployment.deployment_status, 'secondary') }}">{{ deployment_status_labels.get(deployment.deployment_status, deployment.deployment_status) }}</span></p>
+                </div>
+                <div class="info-card mb-4">
+                    <h2 class="h5 mb-3">Khách hàng</h2>
+                    <div class="detail-grid">
+                        <span>Khách hàng</span><strong>{{ deployment.customer_name }}</strong>
+                        <span>Số điện thoại</span><strong>{{ deployment.phone }}</strong>
+                        <span>Công ty</span><strong>{{ deployment.company_name or "-" }}</strong>
+                    </div>
+                </div>
+                <div class="info-card mb-4">
+                    <h2 class="h5 mb-3">Gói phần mềm</h2>
+                    <div class="detail-grid">
+                        <span>Gói</span><strong>{{ deployment.package.package_name if deployment.package else "-" }}</strong>
+                        <span>Camera/scanner</span><strong>{{ deployment.max_camera }} / {{ deployment.max_scanner }}</strong>
+                        <span>License</span><strong>{{ deployment.license_days }} ngày</strong>
+                    </div>
+                </div>
+                <div class="info-card">
+                    <h2 class="h5 mb-3">Liên kết</h2>
+                    <p class="mb-2">Báo giá: <a href="/admin/software-quotes/{{ deployment.quote_id }}">{{ deployment.quote.quote_code if deployment.quote else "#" ~ deployment.quote_id }}</a></p>
+                    <p class="mb-2">Lead: <a href="/admin/software-leads/{{ deployment.lead_id }}">#{{ deployment.lead_id }}</a></p>
+                    {% if deployment.lead and deployment.lead.consultation_order %}
+                    <p class="mb-0">Đơn tư vấn: <a href="/admin/consultations/{{ deployment.lead.consultation_order.id }}">{{ deployment.lead.consultation_order.order_code }}</a></p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

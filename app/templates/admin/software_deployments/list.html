@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="admin-header py-4">
+    <div class="container d-flex flex-column flex-md-row justify-content-between gap-3">
+        <div>
+            <p class="eyebrow mb-2">Admin</p>
+            <h1 class="h2 mb-0">Triển khai phần mềm</h1>
+        </div>
+        <div class="d-flex gap-2 align-self-md-start">
+            <a class="btn btn-outline-light" href="/admin/software-quotes">Báo giá phần mềm</a>
+            <a class="btn btn-light" href="/admin/software-leads">Lead phần mềm</a>
+        </div>
+    </div>
+</section>
+
+<section class="py-4">
+    <div class="container">
+        <div class="info-card mb-4 no-print">
+            <form class="row g-3" method="get" action="/admin/software-deployments">
+                <div class="col-lg-3">
+                    <label class="form-label" for="keyword">Từ khóa</label>
+                    <input class="form-control" id="keyword" name="keyword" type="search" value="{{ filters.keyword }}" placeholder="Tên, SĐT, công ty, machine ID">
+                </div>
+                <div class="col-md-3 col-lg-2">
+                    <label class="form-label" for="payment_status_filter">Thanh toán</label>
+                    <select class="form-select" id="payment_status_filter" name="payment_status_filter">
+                        <option value="">Tất cả</option>
+                        {% for value, label, badge in payment_status_options %}
+                        <option value="{{ value }}" {% if filters.payment_status_filter == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3 col-lg-2">
+                    <label class="form-label" for="deployment_status_filter">Triển khai</label>
+                    <select class="form-select" id="deployment_status_filter" name="deployment_status_filter">
+                        <option value="">Tất cả</option>
+                        {% for value, label, badge in deployment_status_options %}
+                        <option value="{{ value }}" {% if filters.deployment_status_filter == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3 col-lg-2">
+                    <label class="form-label" for="package_filter">Gói</label>
+                    <select class="form-select" id="package_filter" name="package_filter">
+                        <option value="">Tất cả</option>
+                        {% for package in packages %}
+                        <option value="{{ package.id }}" {% if filters.package_filter|string == package.id|string %}selected{% endif %}>{{ package.package_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% if can_manage_deployments %}
+                <div class="col-md-3 col-lg-2">
+                    <label class="form-label" for="assigned_user_filter">Phụ trách</label>
+                    <select class="form-select" id="assigned_user_filter" name="assigned_user_filter">
+                        <option value="">Tất cả</option>
+                        {% for user in assignable_users %}
+                        <option value="{{ user.id }}" {% if filters.assigned_user_filter|string == user.id|string %}selected{% endif %}>{{ user.full_name or user.username }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+                <div class="col-lg-1 d-flex align-items-end gap-2">
+                    <button class="btn btn-primary w-100" type="submit">Lọc</button>
+                    <a class="btn btn-outline-secondary" href="/admin/software-deployments">Xóa</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="table-shell">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Khách hàng</th>
+                            <th>Số điện thoại</th>
+                            <th>Công ty</th>
+                            <th>Gói</th>
+                            <th>Machine ID</th>
+                            <th>Thanh toán</th>
+                            <th>Triển khai</th>
+                            <th>Hết hạn</th>
+                            <th>Phụ trách</th>
+                            <th>Ngày tạo</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for deployment in deployments %}
+                        <tr>
+                            <td><strong>#{{ deployment.id }}</strong></td>
+                            <td>{{ deployment.customer_name }}</td>
+                            <td>{{ deployment.phone }}</td>
+                            <td>{{ deployment.company_name or "-" }}</td>
+                            <td>{{ deployment.package.package_name if deployment.package else "-" }}</td>
+                            <td>{{ deployment.machine_id or "-" }}</td>
+                            <td><span class="badge text-bg-{{ payment_status_badges.get(deployment.payment_status, 'secondary') }}">{{ payment_status_labels.get(deployment.payment_status, deployment.payment_status) }}</span></td>
+                            <td><span class="badge text-bg-{{ deployment_status_badges.get(deployment.deployment_status, 'secondary') }}">{{ deployment_status_labels.get(deployment.deployment_status, deployment.deployment_status) }}</span></td>
+                            <td>{{ deployment.expire_date.strftime("%d/%m/%Y") if deployment.expire_date else "-" }}</td>
+                            <td>{{ deployment.assigned_user.full_name or deployment.assigned_user.username if deployment.assigned_user else "-" }}</td>
+                            <td>{{ deployment.created_at.strftime("%d/%m/%Y %H:%M") if deployment.created_at else "-" }}</td>
+                            <td><a class="btn btn-sm btn-outline-primary" href="/admin/software-deployments/{{ deployment.id }}">Xem</a></td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="12" class="text-center text-muted py-4">Chưa có đơn triển khai phù hợp.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

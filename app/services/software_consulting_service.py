@@ -62,6 +62,7 @@ LEAD_STATUS_OPTIONS = [
     ("quoted", "Đã gửi báo giá", "dark"),
     ("waiting_payment", "Chờ thanh toán", "warning"),
     ("closed", "Đã chốt", "success"),
+    ("deployed", "Đã triển khai", "success"),
     ("not_potential", "Không tiềm năng", "light"),
     ("cancelled", "Hủy", "danger"),
 ]
@@ -548,7 +549,12 @@ def update_software_lead(
     lead.ai_analysis = normalize_optional_text(ai_analysis)
 
     if lead.consultation_order:
-        lead.consultation_order.status = lead.status
+        order_status = lead.status
+        if lead.status == "waiting_payment":
+            order_status = "quoted"
+        elif lead.status == "deployed":
+            order_status = "closed"
+        lead.consultation_order.status = order_status
         lead.consultation_order.assigned_user_id = lead.assigned_user_id
         lead.consultation_order.ai_summary = lead.ai_analysis
 

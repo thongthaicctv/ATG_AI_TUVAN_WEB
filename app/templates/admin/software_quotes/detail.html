@@ -145,6 +145,17 @@
                         <button class="btn btn-primary" type="submit">Đổi</button>
                     </form>
                     {% endif %}
+                    {% if can_manage_quotes and quote.status == "accepted" %}
+                    <div class="border-top mt-3 pt-3">
+                        {% if deployment_order %}
+                        <a class="btn btn-success w-100" href="/admin/software-deployments/{{ deployment_order.id }}">Xem đơn triển khai</a>
+                        {% else %}
+                        <form method="post" action="/admin/software-quotes/{{ quote.id }}/create-deployment">
+                            <button class="btn btn-success w-100" type="submit">Tạo đơn triển khai</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                    {% endif %}
                 </div>
                 <div class="info-card mb-4">
                     <h2 class="h5 mb-3">Link gửi khách</h2>

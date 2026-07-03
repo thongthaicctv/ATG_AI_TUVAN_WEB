@@ -8,6 +8,10 @@ from app.models.user import User
 from app.routers.public import templates
 from app.services.consultation_service import count_orders_by_status
 from app.services.software_consulting_service import count_software_leads_by_status
+from app.services.software_deployment_service import (
+    count_deployments_by_status,
+    count_license_expiring_soon,
+)
 from app.services.software_quote_service import count_quotes_by_status, sum_expected_revenue
 
 
@@ -75,10 +79,32 @@ async def dashboard(
             "is_money": True,
         },
     ]
+    deployment_stats = [
+        {
+            "label": "Đơn triển khai chờ thanh toán",
+            "value": count_deployments_by_status(db, current_user, "waiting_payment"),
+        },
+        {
+            "label": "Đơn triển khai chờ cài đặt",
+            "value": count_deployments_by_status(db, current_user, "waiting_install"),
+        },
+        {
+            "label": "Đơn đang cài đặt",
+            "value": count_deployments_by_status(db, current_user, "installing"),
+        },
+        {
+            "label": "Đơn đã triển khai",
+            "value": count_deployments_by_status(db, current_user, "deployed"),
+        },
+        {
+            "label": "License sắp hết hạn 30 ngày",
+            "value": count_license_expiring_soon(db, current_user, 30),
+        },
+    ]
     next_modules = [
         "Quản lý sản phẩm",
         "AI review sản phẩm",
-        "Báo giá và chốt đơn",
+        "Theo dõi gia hạn license",
         "API cho OpenClaw",
     ]
     return templates.TemplateResponse(
@@ -90,6 +116,7 @@ async def dashboard(
             "stats": stats,
             "software_stats": software_stats,
             "quote_stats": quote_stats,
+            "deployment_stats": deployment_stats,
             "next_modules": next_modules,
         },
     )

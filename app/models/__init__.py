@@ -1,5 +1,6 @@
 from app.models.consultation import ConsultationOrder, OrderNote, OrderStatusLog
 from app.models.software import (
+    SoftwareDeploymentOrder,
     SoftwareLead,
     SoftwarePackage,
     SoftwareProduct,
@@ -12,6 +13,7 @@ __all__ = [
     "ConsultationOrder",
     "OrderNote",
     "OrderStatusLog",
+    "SoftwareDeploymentOrder",
     "SoftwareLead",
     "SoftwarePackage",
     "SoftwareProduct",

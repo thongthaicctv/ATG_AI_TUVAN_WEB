@@ -251,6 +251,16 @@ body {
     font-size: 0.9rem;
 }
 
+.compact-grid {
+    gap: 0.35rem 0.75rem;
+    grid-template-columns: minmax(80px, 0.35fr) 1fr;
+}
+
+.license-key-box {
+    font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+    min-height: 8rem;
+}
+
 .preserve-lines {
     white-space: pre-wrap;
 }

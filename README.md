@@ -2,7 +2,7 @@
 
 ATG AI Tư Vấn Web là project FastAPI dùng để xây dựng hệ thống web hỗ trợ tư vấn tự động, quản lý đơn tư vấn, tư vấn phần mềm ghi hình camera tự động, tạo báo giá, chốt đơn và hỗ trợ AI viết bài review sản phẩm.
 
-Phase-6 đã bổ sung link báo giá public để gửi khách: mỗi báo giá có token bảo mật riêng, khách không cần đăng nhập vẫn xem được báo giá, in báo giá và bấm xác nhận đồng ý.
+Phase-7 bổ sung quản lý triển khai phần mềm sau khi báo giá được khách chấp nhận: tạo đơn triển khai, theo dõi thanh toán, machine ID, license key, ngày hết hạn và tiến độ cài đặt.
 
 ## Công nghệ
 
@@ -16,6 +16,7 @@ Phase-6 đã bổ sung link báo giá public để gửi khách: mỗi báo giá
 - Module phần mềm ghi hình: lead form + rule-based package suggestion
 - Module báo giá phần mềm: tạo báo giá từ lead + quản lý hạng mục báo giá
 - Module link báo giá public: public token + khách xác nhận báo giá
+- Module triển khai phần mềm: quản lý thanh toán, cài đặt, machine ID và license
 - Cấu hình: `.env`
 - Chạy dev: Uvicorn trên Windows
 
@@ -125,8 +126,10 @@ Lệnh này tạo/cập nhật các bảng:
 - `software_leads`
 - `software_quotes`
 - `software_quote_items`
+- `software_deployment_orders`
 
 Phase-6 cập nhật thêm các cột public token và thông tin xác nhận khách trên bảng `software_quotes`.
+Phase-7 tạo thêm bảng `software_deployment_orders` để quản lý triển khai và license sau khi báo giá được chấp nhận.
 
 Nếu gặp lỗi `Access denied for user 'atg_tuvan_app'@'localhost'`, hãy kiểm tra lại `.env` và đảm bảo password trong `DATABASE_URL` trùng với password đã tạo trong MariaDB. Có thể reset user bằng tài khoản quản trị MariaDB:
 
@@ -195,6 +198,7 @@ Sau lần đăng nhập đầu tiên, dashboard sẽ cảnh báo đổi mật kh
 - http://127.0.0.1:8000/admin/consultations
 - http://127.0.0.1:8000/admin/software-leads
 - http://127.0.0.1:8000/admin/software-quotes
+- http://127.0.0.1:8000/admin/software-deployments
 - http://127.0.0.1:8000/admin/software-packages
 - Link public báo giá có dạng: `http://127.0.0.1:8000/q/BGPMYYYYMMDD-0001?token=...`
 
@@ -361,10 +365,60 @@ Quy trình gửi link:
 6. Khách bấm `Tôi đồng ý báo giá`.
 7. Báo giá chuyển `accepted`.
 8. Lead phần mềm chuyển `waiting_payment`.
-9. Admin tạo đơn triển khai/license ở phase sau.
+9. Admin tạo đơn triển khai từ báo giá đã accepted.
 
 Khi khách xác nhận, hệ thống lưu thời gian xác nhận, IP và user-agent vào `software_quotes`.
 
+## Module triển khai phần mềm và license
+
+Root/admin tạo đơn triển khai từ trang chi tiết báo giá khi báo giá ở trạng thái `accepted`:
+
+```text
+http://127.0.0.1:8000/admin/software-quotes/{id}
+```
+
+Danh sách đơn triển khai:
+
+```text
+http://127.0.0.1:8000/admin/software-deployments
+```
+
+Chi tiết đơn triển khai:
+
+```text
+http://127.0.0.1:8000/admin/software-deployments/{id}
+```
+
+Quy tắc chính:
+
+- Chỉ tạo đơn triển khai từ báo giá đã được khách chấp nhận.
+- Mỗi báo giá chỉ có một đơn triển khai; nếu đã tồn tại, hệ thống mở lại đơn cũ.
+- Khi tạo đơn triển khai, hệ thống copy thông tin khách, lead, báo giá, gói, camera/scanner và số ngày license.
+- License key không được cấp tự động; root/admin nhập thủ công sau khi có thanh toán và machine ID.
+- Staff chỉ xem đơn được gán, được cập nhật trạng thái triển khai và ghi chú, không sửa license key.
+
+Trạng thái thanh toán:
+
+- `unpaid`: Chưa thanh toán
+- `deposit_paid`: Đã đặt cọc
+- `paid`: Đã thanh toán
+- `refunded`: Đã hoàn tiền
+
+Trạng thái triển khai:
+
+- `waiting_payment`: Chờ thanh toán
+- `waiting_machine_id`: Chờ machine ID
+- `waiting_install`: Chờ cài đặt
+- `installing`: Đang cài đặt
+- `deployed`: Đã triển khai
+- `supporting`: Đang hỗ trợ
+- `cancelled`: Hủy
+
+Khi `payment_status` chuyển sang `paid`, lead phần mềm chuyển `closed`.
+Khi `deployment_status` chuyển sang `deployed`, lead phần mềm chuyển `deployed` và đơn tư vấn liên kết chuyển `closed`.
+
+Dashboard admin có thêm thống kê đơn triển khai chờ thanh toán, chờ cài đặt, đang cài đặt, đã triển khai và license sắp hết hạn trong 30 ngày.
+
 ## Ghi chú phase tiếp theo
 
-Phase tiếp theo có thể bổ sung đơn triển khai/license, bước thanh toán/chốt đơn, AI review sản phẩm hoặc API cho OpenClaw.
+Phase tiếp theo có thể bổ sung nhắc gia hạn license, báo cáo doanh thu triển khai, AI review sản phẩm hoặc API cho OpenClaw.

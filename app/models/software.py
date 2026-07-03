@@ -1,4 +1,4 @@
-from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, Numeric, String, Text
+from sqlalchemy import Boolean, Column, Date, DateTime, ForeignKey, Integer, Numeric, String, Text
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base
@@ -45,6 +45,7 @@ class SoftwarePackage(Base):
     product = relationship("SoftwareProduct", back_populates="packages")
     leads = relationship("SoftwareLead", back_populates="suggested_package")
     quotes = relationship("SoftwareQuote", back_populates="package")
+    deployments = relationship("SoftwareDeploymentOrder", back_populates="package")
 
 
 class SoftwareLead(Base):
@@ -91,6 +92,12 @@ class SoftwareLead(Base):
         cascade="all, delete-orphan",
         order_by="desc(SoftwareQuote.created_at)",
     )
+    deployments = relationship(
+        "SoftwareDeploymentOrder",
+        back_populates="lead",
+        cascade="all, delete-orphan",
+        order_by="desc(SoftwareDeploymentOrder.created_at)",
+    )
 
 
 class SoftwareQuote(Base):
@@ -132,6 +139,12 @@ class SoftwareQuote(Base):
         cascade="all, delete-orphan",
         order_by="SoftwareQuoteItem.id.asc()",
     )
+    deployment_order = relationship(
+        "SoftwareDeploymentOrder",
+        back_populates="quote",
+        cascade="all, delete-orphan",
+        uselist=False,
+    )
 
 
 class SoftwareQuoteItem(Base):
@@ -148,3 +161,32 @@ class SoftwareQuoteItem(Base):
     updated_at = Column(DateTime, nullable=False, default=utc_now, onupdate=utc_now)
 
     quote = relationship("SoftwareQuote", back_populates="items")
+
+
+class SoftwareDeploymentOrder(Base):
+    __tablename__ = "software_deployment_orders"
+
+    id = Column(Integer, primary_key=True, autoincrement=True, index=True)
+    lead_id = Column(Integer, ForeignKey("software_leads.id"), nullable=False, index=True)
+    quote_id = Column(Integer, ForeignKey("software_quotes.id"), nullable=False, unique=True)
+    customer_name = Column(String(255), nullable=False)
+    phone = Column(String(50), nullable=False)
+    company_name = Column(String(255), nullable=True)
+    package_id = Column(Integer, ForeignKey("software_packages.id"), nullable=True, index=True)
+    machine_id = Column(String(255), nullable=True)
+    license_key = Column(Text, nullable=True)
+    max_camera = Column(Integer, nullable=False, default=0)
+    max_scanner = Column(Integer, nullable=False, default=0)
+    license_days = Column(Integer, nullable=False, default=365)
+    expire_date = Column(Date, nullable=True, index=True)
+    deployment_status = Column(String(50), nullable=False, default="waiting_payment", index=True)
+    payment_status = Column(String(50), nullable=False, default="unpaid", index=True)
+    assigned_user_id = Column(Integer, ForeignKey("users.id"), nullable=True, index=True)
+    note = Column(Text, nullable=True)
+    created_at = Column(DateTime, nullable=False, default=utc_now)
+    updated_at = Column(DateTime, nullable=False, default=utc_now, onupdate=utc_now)
+
+    lead = relationship("SoftwareLead", back_populates="deployments")
+    quote = relationship("SoftwareQuote", back_populates="deployment_order")
+    package = relationship("SoftwarePackage", back_populates="deployments")
+    assigned_user = relationship("User", foreign_keys=[assigned_user_id])
