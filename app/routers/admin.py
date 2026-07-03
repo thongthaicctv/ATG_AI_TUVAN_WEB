@@ -7,7 +7,12 @@ from app.core.database import get_db
 from app.models.user import User
 from app.routers.public import templates
 from app.services.consultation_service import count_orders_by_status
-from app.services.product_service import count_products, count_products_without_review
+from app.services.product_service import count_products
+from app.services.review_service import (
+    count_failed_ai_tasks,
+    count_products_without_review,
+    count_reviews,
+)
 from app.services.software_consulting_service import count_software_leads_by_status
 from app.services.software_deployment_service import (
     count_deployments_by_status,
@@ -121,8 +126,26 @@ async def dashboard(
             "note": "Tạm tính bằng sản phẩm đang bán; Phase-9 sẽ nối bảng review.",
         },
     ]
+    review_stats = [
+        {
+            "label": "Tổng bài review",
+            "value": count_reviews(db),
+        },
+        {
+            "label": "Bài chờ duyệt",
+            "value": count_reviews(db, status="pending_review"),
+        },
+        {
+            "label": "Bài đã đăng",
+            "value": count_reviews(db, status="published"),
+        },
+        {
+            "label": "AI task lỗi",
+            "value": count_failed_ai_tasks(db),
+        },
+    ]
     next_modules = [
-        "AI review sản phẩm",
+        "OpenClaw/API tự động tạo bài review",
         "Theo dõi gia hạn license",
         "API cho OpenClaw",
     ]
@@ -137,6 +160,7 @@ async def dashboard(
             "quote_stats": quote_stats,
             "deployment_stats": deployment_stats,
             "product_stats": product_stats,
+            "review_stats": review_stats,
             "next_modules": next_modules,
         },
     )

@@ -2,7 +2,7 @@
 
 ATG AI Tư Vấn Web là project FastAPI dùng để xây dựng hệ thống web hỗ trợ tư vấn tự động, quản lý đơn tư vấn, tư vấn phần mềm ghi hình camera tự động, tạo báo giá, chốt đơn và hỗ trợ AI viết bài review sản phẩm.
 
-Phase-8 bổ sung module quản lý sản phẩm camera, mạng và máy tính để chuẩn bị dữ liệu cho AI viết bài review sản phẩm ở các phase sau.
+Phase-9 bổ sung AI mock tạo bài review sản phẩm dạng nháp từ dữ liệu sản phẩm, có luồng admin duyệt/đăng và trang public cho bài đã đăng.
 
 ## Công nghệ
 
@@ -18,6 +18,7 @@ Phase-8 bổ sung module quản lý sản phẩm camera, mạng và máy tính �
 - Module link báo giá public: public token + khách xác nhận báo giá
 - Module triển khai phần mềm: quản lý thanh toán, cài đặt, machine ID và license
 - Module quản lý sản phẩm: camera, đầu ghi, switch PoE, router, NAS, máy tính và laptop
+- Module bài review sản phẩm: AI mock tạo nháp, admin duyệt/đăng, public review
 - Cấu hình: `.env`
 - Chạy dev: Uvicorn trên Windows
 
@@ -129,10 +130,13 @@ Lệnh này tạo/cập nhật các bảng:
 - `software_quote_items`
 - `software_deployment_orders`
 - `products`
+- `review_articles`
+- `ai_tasks`
 
 Phase-6 cập nhật thêm các cột public token và thông tin xác nhận khách trên bảng `software_quotes`.
 Phase-7 tạo thêm bảng `software_deployment_orders` để quản lý triển khai và license sau khi báo giá được chấp nhận.
 Phase-8 tạo thêm bảng `products` để quản lý dữ liệu sản phẩm camera, mạng và máy tính.
+Phase-9 tạo thêm bảng `review_articles` và `ai_tasks` để lưu bài review sản phẩm và lịch sử tác vụ AI mock.
 
 Nếu gặp lỗi `Access denied for user 'atg_tuvan_app'@'localhost'`, hãy kiểm tra lại `.env` và đảm bảo password trong `DATABASE_URL` trùng với password đã tạo trong MariaDB. Có thể reset user bằng tài khoản quản trị MariaDB:
 
@@ -195,15 +199,18 @@ Sau lần đăng nhập đầu tiên, dashboard sẽ cảnh báo đổi mật kh
 - http://127.0.0.1:8000/health
 - http://127.0.0.1:8000/tuvan
 - http://127.0.0.1:8000/phan-mem-ghi-hinh
+- http://127.0.0.1:8000/reviews
 - http://127.0.0.1:8000/tuvan-phan-mem-ghi-hinh
 - http://127.0.0.1:8000/login
 - http://127.0.0.1:8000/admin
 - http://127.0.0.1:8000/admin/consultations
 - http://127.0.0.1:8000/admin/products
+- http://127.0.0.1:8000/admin/reviews
 - http://127.0.0.1:8000/admin/software-leads
 - http://127.0.0.1:8000/admin/software-quotes
 - http://127.0.0.1:8000/admin/software-deployments
 - http://127.0.0.1:8000/admin/software-packages
+- http://127.0.0.1:8000/api/openclaw/health
 - Link public báo giá có dạng: `http://127.0.0.1:8000/q/BGPMYYYYMMDD-0001?token=...`
 
 ## Module quản lý sản phẩm
@@ -247,6 +254,130 @@ Trạng thái sản phẩm:
 - `draft`: Nháp
 
 Hệ thống không xóa cứng sản phẩm. Khi bấm xóa, sản phẩm được chuyển sang `inactive`.
+
+## Module AI tạo bài review sản phẩm
+
+Phase-9 dùng AI mock để tạo bài review dạng nháp từ dữ liệu sản phẩm. Hệ thống chưa gọi API AI thật trong phase này.
+
+Tạo bài review từ trang chi tiết sản phẩm:
+
+```text
+http://127.0.0.1:8000/admin/products/{id}
+```
+
+Root/admin bấm `Tạo bài review bằng AI - Phase-9`. Hệ thống sẽ:
+
+1. Tạo bản ghi `ai_tasks` với `task_type=generate_product_review`.
+2. Lấy dữ liệu sản phẩm làm input.
+3. Gọi mock service để sinh title, summary, content, SEO title, SEO description và keywords.
+4. Lưu bài mới vào `review_articles` với `status=pending_review`.
+5. Cập nhật task thành `completed` hoặc `failed` nếu có lỗi.
+
+Danh sách bài review admin:
+
+```text
+http://127.0.0.1:8000/admin/reviews
+```
+
+Admin có thể xem, sửa nội dung, duyệt, đăng, ẩn hoặc đánh dấu cần sửa. Staff chỉ được xem, không được đăng bài.
+
+Trạng thái bài review:
+
+- `draft`: Bản nháp
+- `pending_review`: Chờ duyệt
+- `approved`: Đã duyệt
+- `published`: Đã đăng
+- `need_edit`: Cần sửa
+- `hidden`: Ẩn
+
+Trạng thái AI task:
+
+- `pending`: Chờ xử lý
+- `running`: Đang chạy
+- `completed`: Hoàn thành
+- `failed`: Lỗi
+
+Public review:
+
+```text
+http://127.0.0.1:8000/reviews
+http://127.0.0.1:8000/reviews/{slug}
+```
+
+Public chỉ hiển thị bài có `status=published`. Bài chưa đăng hoặc slug không tồn tại sẽ trả 404.
+
+## API cho OpenClaw
+
+Phase-10 bổ sung API riêng cho OpenClaw dưới prefix:
+
+```text
+/api/openclaw
+```
+
+API này không dùng session admin. OpenClaw phải gửi API key riêng qua header:
+
+```http
+Authorization: Bearer <OPENCLAW_API_KEY>
+```
+
+Cấu hình trong `.env` hoặc `.env.example`:
+
+```env
+OPENCLAW_API_KEY=change_this_openclaw_key
+OPENCLAW_ALLOW_AUTO_PUBLISH=false
+OPENCLAW_MAX_PRODUCTS_PER_REQUEST=5
+```
+
+Không bật `OPENCLAW_ALLOW_AUTO_PUBLISH=true` khi chưa kiểm soát kỹ luồng tạo nội dung.
+
+Các API chính:
+
+- `GET /api/openclaw/health`
+- `GET /api/openclaw/products/pending-review`
+- `GET /api/openclaw/products/{id}`
+- `POST /api/openclaw/articles/create-draft`
+- `POST /api/openclaw/articles/{id}/update`
+- `POST /api/openclaw/articles/{id}/publish`
+- `POST /api/openclaw/tasks/report`
+
+Ví dụ kiểm tra health:
+
+```bat
+curl -H "Authorization: Bearer change_this_openclaw_key" ^
+http://127.0.0.1:8000/api/openclaw/health
+```
+
+Lấy sản phẩm chưa có bài review:
+
+```bat
+curl -H "Authorization: Bearer change_this_openclaw_key" ^
+"http://127.0.0.1:8000/api/openclaw/products/pending-review?limit=3"
+```
+
+Tạo bài nháp:
+
+```bat
+curl -X POST "http://127.0.0.1:8000/api/openclaw/articles/create-draft" ^
+-H "Authorization: Bearer change_this_openclaw_key" ^
+-H "Content-Type: application/json" ^
+-d "{\"product_id\":1,\"title\":\"Review Router DrayTek Vigor2927\",\"summary\":\"Bài review tổng quan.\",\"content\":\"Nội dung bài review chi tiết.\",\"seo_title\":\"Review DrayTek Vigor2927\",\"seo_description\":\"Đánh giá router DrayTek Vigor2927.\",\"keywords\":\"DrayTek,Vigor2927,router\"}"
+```
+
+Gửi báo cáo task:
+
+```bat
+curl -X POST "http://127.0.0.1:8000/api/openclaw/tasks/report" ^
+-H "Authorization: Bearer change_this_openclaw_key" ^
+-H "Content-Type: application/json" ^
+-d "{\"task_type\":\"daily_review_generation\",\"status\":\"completed\",\"message\":\"Đã tạo 1 bài review nháp\",\"input_data\":{\"limit\":1},\"output_data\":{\"created_articles\":[1]},\"error_message\":\"\"}"
+```
+
+Lưu ý bảo mật:
+
+- Gọi thiếu hoặc sai token sẽ trả `401 Unauthorized`.
+- API không cho xóa sản phẩm hoặc sửa giá sản phẩm.
+- API không publish bài khi `OPENCLAW_ALLOW_AUTO_PUBLISH=false`.
+- API trả JSON rõ ràng, không trả HTML cho lỗi xác thực.
 
 ## Module đơn tư vấn
 
@@ -467,4 +598,4 @@ Dashboard admin có thêm thống kê đơn triển khai chờ thanh toán, ch�
 
 ## Ghi chú phase tiếp theo
 
-Phase tiếp theo có thể bổ sung AI review sản phẩm từ dữ liệu `products`, nhắc gia hạn license, báo cáo doanh thu triển khai hoặc API cho OpenClaw.
+Phase tiếp theo có thể bổ sung worker/cron để OpenClaw chạy tự động theo lịch, nhắc gia hạn license hoặc báo cáo doanh thu triển khai.

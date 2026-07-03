@@ -11,12 +11,15 @@ from app.routers import (
     admin,
     admin_consultations,
     admin_products,
+    admin_reviews,
     admin_software,
     admin_software_deployments,
     admin_software_quotes,
     auth,
     consultation_public,
+    openclaw_api,
     public,
+    review_public,
     software_public,
     software_quote_public,
 )
@@ -46,13 +49,16 @@ app.mount(
 )
 
 app.include_router(public.router)
+app.include_router(review_public.router)
 app.include_router(consultation_public.router)
 app.include_router(software_public.router)
 app.include_router(software_quote_public.router)
+app.include_router(openclaw_api.router)
 app.include_router(auth.router)
 app.include_router(admin.router)
 app.include_router(admin_consultations.router)
 app.include_router(admin_products.router)
+app.include_router(admin_reviews.router)
 app.include_router(admin_software.router)
 app.include_router(admin_software_deployments.router)
 app.include_router(admin_software_quotes.router)

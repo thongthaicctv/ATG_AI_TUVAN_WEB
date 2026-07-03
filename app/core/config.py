@@ -35,6 +35,9 @@ class Settings:
         "OPENCLAW_ALLOW_AUTO_PUBLISH",
         False,
     )
+    openclaw_max_products_per_request: int = int(
+        os.getenv("OPENCLAW_MAX_PRODUCTS_PER_REQUEST", "5")
+    )
     ai_enable: bool = _get_bool("AI_ENABLE", False)
     ai_provider: str = os.getenv("AI_PROVIDER", "mock")
     ai_api_key: str = os.getenv("AI_API_KEY", "")

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-header py-5">
+    <div class="container">
+        <p class="eyebrow mb-2">Review sản phẩm</p>
+        <h1 class="h2 mb-2">Bài review camera, mạng và máy tính</h1>
+        <p class="mb-0">Các bài viết đã được duyệt và đăng công khai.</p>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            {% for article in articles %}
+            <div class="col-md-6">
+                <article class="info-card h-100">
+                    <h2 class="h5 mb-2">{{ article.title }}</h2>
+                    <p class="text-muted mb-2">{{ article.summary or "" }}</p>
+                    <div class="small text-muted mb-3">
+                        Sản phẩm: {{ article.product.name if article.product else "-" }} ·
+                        {{ article.published_at.strftime("%d/%m/%Y") if article.published_at else "-" }}
+                    </div>
+                    <a class="btn btn-outline-primary" href="/reviews/{{ article.slug }}">Đọc tiếp</a>
+                </article>
+            </div>
+            {% else %}
+            <div class="col-12">
+                <div class="info-card text-center">
+                    <p class="mb-0 text-muted">Chưa có bài review đã đăng.</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

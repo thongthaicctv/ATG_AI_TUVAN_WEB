@@ -1,5 +1,6 @@
 from sqlalchemy import Column, DateTime, Integer, Numeric, String, Text
 from sqlalchemy.dialects.mysql import LONGTEXT
+from sqlalchemy.orm import relationship
 
 from app.core.database import Base
 from app.models.user import utc_now
@@ -24,3 +25,14 @@ class Product(Base):
     status = Column(String(50), nullable=False, default="active", index=True)
     created_at = Column(DateTime, nullable=False, default=utc_now, index=True)
     updated_at = Column(DateTime, nullable=False, default=utc_now, onupdate=utc_now)
+
+    review_articles = relationship(
+        "ReviewArticle",
+        back_populates="product",
+        order_by="desc(ReviewArticle.created_at)",
+    )
+    ai_tasks = relationship(
+        "AITask",
+        back_populates="product",
+        order_by="desc(AITask.created_at)",
+    )

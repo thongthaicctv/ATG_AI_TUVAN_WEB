@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="admin-header py-4">
+    <div class="container d-flex flex-column flex-md-row justify-content-between gap-3">
+        <div>
+            <p class="eyebrow mb-2">Bài review</p>
+            <h1 class="h2 mb-1">{{ article.title }}</h1>
+            <p class="mb-0">{{ article.product.name if article.product else "Không liên kết sản phẩm" }}</p>
+        </div>
+        <div class="d-flex align-items-start gap-2">
+            {% if can_manage_reviews %}
+            <a class="btn btn-outline-light" href="/admin/reviews/{{ article.id }}/edit">Sửa bài</a>
+            {% endif %}
+            {% if article.product %}
+            <a class="btn btn-outline-light" href="/admin/products/{{ article.product_id }}">Quay lại sản phẩm</a>
+            {% endif %}
+            <a class="btn btn-light" href="/admin/reviews">Danh sách</a>
+        </div>
+    </div>
+</section>
+
+<section class="py-4">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="info-card mb-4">
+                    <div class="d-flex flex-column flex-md-row justify-content-between gap-3 mb-3">
+                        <div>
+                            <h2 class="h5 mb-2">Nội dung bài review</h2>
+                            <span class="badge text-bg-{{ review_status_badges.get(article.status, 'secondary') }}">{{ review_status_labels.get(article.status, article.status) }}</span>
+                            {% if article.ai_generated %}
+                            <span class="badge text-bg-primary">AI tạo</span>
+                            {% endif %}
+                        </div>
+                        {% if article.status == "published" %}
+                        <a class="btn btn-outline-primary align-self-start" href="/reviews/{{ article.slug }}" target="_blank" rel="noopener">Xem public</a>
+                        {% endif %}
+                    </div>
+                    <h3 class="h6">Tóm tắt</h3>
+                    <p class="preserve-lines">{{ article.summary or "-" }}</p>
+                    <h3 class="h6">Nội dung</h3>
+                    <p class="preserve-lines mb-0">{{ article.content or "-" }}</p>
+                </div>
+
+                <div class="info-card">
+                    <h2 class="h5 mb-3">SEO</h2>
+                    <div class="detail-grid">
+                        <span>Slug</span><strong>{{ article.slug }}</strong>
+                        <span>SEO title</span><strong>{{ article.seo_title or "-" }}</strong>
+                        <span>SEO description</span><strong>{{ article.seo_description or "-" }}</strong>
+                        <span>Keywords</span><strong>{{ article.keywords or "-" }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="info-card mb-4">
+                    <h2 class="h5 mb-3">Thông tin</h2>
+                    <div class="detail-grid">
+                        <span>Sản phẩm</span><strong>{{ article.product.name if article.product else "-" }}</strong>
+                        <span>Ngày tạo</span><strong>{{ article.created_at.strftime("%d/%m/%Y %H:%M") if article.created_at else "-" }}</strong>
+                        <span>Cập nhật</span><strong>{{ article.updated_at.strftime("%d/%m/%Y %H:%M") if article.updated_at else "-" }}</strong>
+                        <span>Ngày đăng</span><strong>{{ article.published_at.strftime("%d/%m/%Y %H:%M") if article.published_at else "-" }}</strong>
+                    </div>
+                </div>
+
+                {% if can_manage_reviews %}
+                <div class="info-card">
+                    <h2 class="h5 mb-3">Đổi trạng thái</h2>
+                    <div class="d-grid gap-2">
+                        <form method="post" action="/admin/reviews/{{ article.id }}/status">
+                            <input type="hidden" name="status_value" value="approved">
+                            <button class="btn btn-outline-info w-100" type="submit">Duyệt bài</button>
+                        </form>
+                        <form method="post" action="/admin/reviews/{{ article.id }}/status">
+                            <input type="hidden" name="status_value" value="published">
+                            <button class="btn btn-success w-100" type="submit">Đăng bài</button>
+                        </form>
+                        <form method="post" action="/admin/reviews/{{ article.id }}/status">
+                            <input type="hidden" name="status_value" value="need_edit">
+                            <button class="btn btn-outline-danger w-100" type="submit">Cần sửa</button>
+                        </form>
+                        <form method="post" action="/admin/reviews/{{ article.id }}/status">
+                            <input type="hidden" name="status_value" value="hidden">
+                            <button class="btn btn-outline-dark w-100" type="submit">Ẩn bài</button>
+                        </form>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

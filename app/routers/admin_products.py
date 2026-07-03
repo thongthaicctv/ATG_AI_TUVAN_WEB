@@ -22,6 +22,12 @@ from app.services.product_service import (
     soft_delete_product,
     update_product,
 )
+from app.services.review_service import (
+    REVIEW_STATUS_BADGES,
+    REVIEW_STATUS_LABELS,
+    can_manage_reviews,
+    list_reviews_for_product,
+)
 
 
 router = APIRouter(prefix="/admin", tags=["admin-products"])
@@ -37,6 +43,9 @@ def product_admin_context(current_user: User) -> dict:
         "product_status_labels": PRODUCT_STATUS_LABELS,
         "product_status_badges": PRODUCT_STATUS_BADGES,
         "can_manage_products": can_manage_products(current_user),
+        "can_manage_reviews": can_manage_reviews(current_user),
+        "review_status_labels": REVIEW_STATUS_LABELS,
+        "review_status_badges": REVIEW_STATUS_BADGES,
     }
 
 
@@ -83,10 +92,13 @@ def product_form_context(
     return context
 
 
-def warning_messages(warning: str) -> list[str]:
+def warning_messages(warning: str, review_error: str = "") -> list[str]:
+    messages = []
     if warning == "duplicate_model":
-        return ["Đã lưu. Lưu ý: model và hãng này đã có sản phẩm khác trong hệ thống."]
-    return []
+        messages.append("Đã lưu. Lưu ý: model và hãng này đã có sản phẩm khác trong hệ thống.")
+    if review_error == "generate_failed":
+        messages.append("Không thể tạo bài review bằng AI mock. Vui lòng kiểm tra dữ liệu sản phẩm và thử lại.")
+    return messages
 
 
 @router.get("/products", response_class=HTMLResponse)
@@ -189,6 +201,7 @@ async def product_detail(
     request: Request,
     product_id: int,
     warning: str = "",
+    review_error: str = "",
     current_user: User = Depends(require_login),
     db: Session = Depends(get_db),
 ):
@@ -201,7 +214,8 @@ async def product_detail(
         {
             "page_title": product.name,
             "product": product,
-            "warnings": warning_messages(warning),
+            "warnings": warning_messages(warning, review_error),
+            "review_articles": list_reviews_for_product(db, product.id),
         }
     )
     return templates.TemplateResponse(request, "admin/products/detail.html", context)

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="admin-header py-4">
+    <div class="container d-flex flex-column flex-md-row justify-content-between gap-3">
+        <div>
+            <p class="eyebrow mb-2">Bài review</p>
+            <h1 class="h2 mb-0">Sửa bài review</h1>
+        </div>
+        <a class="btn btn-light align-self-md-start" href="/admin/reviews/{{ article.id }}">Chi tiết</a>
+    </div>
+</section>
+
+<section class="py-4">
+    <div class="container">
+        <div class="form-panel">
+            {% if errors %}
+            <div class="alert alert-danger">
+                {% for error in errors %}
+                <div>{{ error }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form method="post" action="/admin/reviews/{{ article.id }}/edit" class="row g-3">
+                <div class="col-md-8">
+                    <label class="form-label" for="title">Title</label>
+                    <input class="form-control" id="title" name="title" value="{{ form_data.title | default('') }}" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="status">Status</label>
+                    <select class="form-select" id="status" name="status">
+                        {% for value, label, badge in review_status_options %}
+                        <option value="{{ value }}" {% if form_data.status == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="slug">Slug</label>
+                    <input class="form-control" id="slug" name="slug" value="{{ form_data.slug | default('') }}" required>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="summary">Summary</label>
+                    <textarea class="form-control" id="summary" name="summary" rows="3">{{ form_data.summary | default('') }}</textarea>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="content">Content</label>
+                    <textarea class="form-control review-content-box" id="content" name="content" rows="14" required>{{ form_data.content | default('') }}</textarea>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="seo_title">SEO title</label>
+                    <input class="form-control" id="seo_title" name="seo_title" value="{{ form_data.seo_title | default('') }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="keywords">Keywords</label>
+                    <input class="form-control" id="keywords" name="keywords" value="{{ form_data.keywords | default('') }}">
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="seo_description">SEO description</label>
+                    <textarea class="form-control" id="seo_description" name="seo_description" rows="3">{{ form_data.seo_description | default('') }}</textarea>
+                </div>
+                <div class="col-12 d-flex flex-column flex-sm-row gap-2">
+                    <button class="btn btn-primary" type="submit">Lưu bài review</button>
+                    <a class="btn btn-outline-secondary" href="/admin/reviews/{{ article.id }}">Hủy</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

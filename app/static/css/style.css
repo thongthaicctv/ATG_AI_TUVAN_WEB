@@ -276,6 +276,14 @@ body {
     width: 100%;
 }
 
+.review-content-box {
+    min-height: 22rem;
+}
+
+.review-public-content {
+    line-height: 1.75;
+}
+
 .preserve-lines {
     white-space: pre-wrap;
 }

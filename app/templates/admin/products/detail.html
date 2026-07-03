@@ -38,7 +38,13 @@
                                 <span class="badge text-bg-{{ product_status_badges.get(product.status, 'secondary') }}">{{ product_status_labels.get(product.status, product.status) }}</span>
                             </div>
                         </div>
+                        {% if can_manage_reviews %}
+                        <form method="post" action="/admin/products/{{ product.id }}/generate-review" class="align-self-start">
+                            <button class="btn btn-outline-primary" type="submit">Tạo bài review bằng AI - Phase-9</button>
+                        </form>
+                        {% else %}
                         <button class="btn btn-outline-primary align-self-start" type="button" disabled>Tạo bài review bằng AI - Phase-9</button>
+                        {% endif %}
                     </div>
                     <div class="detail-grid">
                         <span>Hãng</span><strong>{{ product.brand or "-" }}</strong>
@@ -78,6 +84,36 @@
                 <div class="info-card mt-4">
                     <h2 class="h5 mb-3">Đối tượng phù hợp</h2>
                     <p class="preserve-lines mb-0">{{ product.target_user or "Chưa có mô tả đối tượng phù hợp." }}</p>
+                </div>
+
+                <div class="info-card mt-4">
+                    <h2 class="h5 mb-3">Bài review đã tạo</h2>
+                    {% if review_articles %}
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Tiêu đề</th>
+                                    <th>Trạng thái</th>
+                                    <th>Ngày tạo</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for article in review_articles %}
+                                <tr>
+                                    <td>{{ article.title }}</td>
+                                    <td><span class="badge text-bg-{{ review_status_badges.get(article.status, 'secondary') }}">{{ review_status_labels.get(article.status, article.status) }}</span></td>
+                                    <td>{{ article.created_at.strftime("%d/%m/%Y %H:%M") if article.created_at else "-" }}</td>
+                                    <td><a class="btn btn-sm btn-outline-primary" href="/admin/reviews/{{ article.id }}">Xem</a></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted mb-0">Chưa có bài review.</p>
+                    {% endif %}
                 </div>
             </div>
 

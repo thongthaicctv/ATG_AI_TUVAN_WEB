@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-header py-5">
+    <div class="container">
+        <p class="eyebrow mb-2">Review sản phẩm</p>
+        <h1 class="h2 mb-2">{{ article.title }}</h1>
+        <p class="mb-0">{{ article.summary or "" }}</p>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <article class="info-card">
+                    <div class="small text-muted mb-3">
+                        {{ article.published_at.strftime("%d/%m/%Y") if article.published_at else "" }}
+                        {% if article.product %} · {{ article.product.name }}{% endif %}
+                    </div>
+                    <div class="preserve-lines review-public-content">{{ article.content }}</div>
+                </article>
+            </div>
+            <div class="col-lg-4">
+                <div class="info-card mb-4">
+                    <h2 class="h5 mb-3">Tư vấn cấu hình</h2>
+                    <p class="mb-3">Đội kỹ thuật ATG có thể hỗ trợ chọn cấu hình phù hợp với nhu cầu thực tế.</p>
+                    <a class="btn btn-primary w-100" href="/tuvan">Nhận tư vấn</a>
+                </div>
+                {% if article.product %}
+                <div class="info-card">
+                    <h2 class="h5 mb-3">Sản phẩm liên quan</h2>
+                    <p class="mb-2"><strong>{{ article.product.name }}</strong></p>
+                    <p class="text-muted mb-3">{{ article.product.short_description or "" }}</p>
+                    {% if article.product.source_url %}
+                    <a class="btn btn-outline-primary w-100" href="{{ article.product.source_url }}" target="_blank" rel="noopener">Xem nguồn sản phẩm</a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
