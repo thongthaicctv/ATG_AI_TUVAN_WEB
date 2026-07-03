@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="admin-header py-4">
+    <div class="container d-flex flex-column flex-md-row justify-content-between gap-3">
+        <div>
+            <p class="eyebrow mb-2">Sản phẩm</p>
+            <h1 class="h2 mb-0">{{ "Thêm sản phẩm" if mode == "create" else "Sửa sản phẩm" }}</h1>
+        </div>
+        <a class="btn btn-light align-self-md-start" href="/admin/products">Danh sách</a>
+    </div>
+</section>
+
+<section class="py-4">
+    <div class="container">
+        <div class="form-panel">
+            {% if errors %}
+            <div class="alert alert-danger">
+                {% for error in errors %}
+                <div>{{ error }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form method="post" action="{{ '/admin/products/create' if mode == 'create' else '/admin/products/' ~ product.id ~ '/edit' }}" class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="name">Tên sản phẩm *</label>
+                    <input class="form-control" id="name" name="name" type="text" value="{{ form_data.name | default('') }}" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="brand">Hãng</label>
+                    <input class="form-control" id="brand" name="brand" type="text" value="{{ form_data.brand | default('') }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="model">Model</label>
+                    <input class="form-control" id="model" name="model" type="text" value="{{ form_data.model | default('') }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="category">Danh mục *</label>
+                    <select class="form-select" id="category" name="category" required>
+                        <option value="">Chọn danh mục</option>
+                        {% for value, label, badge in category_options %}
+                        <option value="{{ value }}" {% if form_data.category == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="price">Giá tham khảo</label>
+                    <input class="form-control" id="price" name="price" type="number" min="0" step="0.01" value="{{ form_data.price | default('0') }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="status">Trạng thái</label>
+                    <select class="form-select" id="status" name="status">
+                        {% for value, label, badge in product_status_options %}
+                        <option value="{{ value }}" {% if form_data.status == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="short_description">Mô tả ngắn</label>
+                    <textarea class="form-control" id="short_description" name="short_description" rows="3">{{ form_data.short_description | default('') }}</textarea>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="specs">Thông số kỹ thuật</label>
+                    <textarea class="form-control product-specs-box" id="specs" name="specs" rows="8">{{ form_data.specs | default('') }}</textarea>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="image_url">Ảnh sản phẩm URL</label>
+                    <input class="form-control" id="image_url" name="image_url" type="url" value="{{ form_data.image_url | default('') }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="source_url">Link nguồn hãng / nhà cung cấp</label>
+                    <input class="form-control" id="source_url" name="source_url" type="url" value="{{ form_data.source_url | default('') }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="advantages">Ưu điểm</label>
+                    <textarea class="form-control" id="advantages" name="advantages" rows="6">{{ form_data.advantages | default('') }}</textarea>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="disadvantages">Nhược điểm</label>
+                    <textarea class="form-control" id="disadvantages" name="disadvantages" rows="6">{{ form_data.disadvantages | default('') }}</textarea>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="target_user">Phù hợp với ai</label>
+                    <textarea class="form-control" id="target_user" name="target_user" rows="6">{{ form_data.target_user | default('') }}</textarea>
+                </div>
+                <div class="col-12 d-flex flex-column flex-sm-row gap-2">
+                    <button class="btn btn-primary" type="submit">Lưu sản phẩm</button>
+                    <a class="btn btn-outline-secondary" href="{{ '/admin/products/' ~ product.id if product else '/admin/products' }}">Hủy</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

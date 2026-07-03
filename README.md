@@ -2,7 +2,7 @@
 
 ATG AI Tư Vấn Web là project FastAPI dùng để xây dựng hệ thống web hỗ trợ tư vấn tự động, quản lý đơn tư vấn, tư vấn phần mềm ghi hình camera tự động, tạo báo giá, chốt đơn và hỗ trợ AI viết bài review sản phẩm.
 
-Phase-7 bổ sung quản lý triển khai phần mềm sau khi báo giá được khách chấp nhận: tạo đơn triển khai, theo dõi thanh toán, machine ID, license key, ngày hết hạn và tiến độ cài đặt.
+Phase-8 bổ sung module quản lý sản phẩm camera, mạng và máy tính để chuẩn bị dữ liệu cho AI viết bài review sản phẩm ở các phase sau.
 
 ## Công nghệ
 
@@ -17,6 +17,7 @@ Phase-7 bổ sung quản lý triển khai phần mềm sau khi báo giá đượ
 - Module báo giá phần mềm: tạo báo giá từ lead + quản lý hạng mục báo giá
 - Module link báo giá public: public token + khách xác nhận báo giá
 - Module triển khai phần mềm: quản lý thanh toán, cài đặt, machine ID và license
+- Module quản lý sản phẩm: camera, đầu ghi, switch PoE, router, NAS, máy tính và laptop
 - Cấu hình: `.env`
 - Chạy dev: Uvicorn trên Windows
 
@@ -127,9 +128,11 @@ Lệnh này tạo/cập nhật các bảng:
 - `software_quotes`
 - `software_quote_items`
 - `software_deployment_orders`
+- `products`
 
 Phase-6 cập nhật thêm các cột public token và thông tin xác nhận khách trên bảng `software_quotes`.
 Phase-7 tạo thêm bảng `software_deployment_orders` để quản lý triển khai và license sau khi báo giá được chấp nhận.
+Phase-8 tạo thêm bảng `products` để quản lý dữ liệu sản phẩm camera, mạng và máy tính.
 
 Nếu gặp lỗi `Access denied for user 'atg_tuvan_app'@'localhost'`, hãy kiểm tra lại `.env` và đảm bảo password trong `DATABASE_URL` trùng với password đã tạo trong MariaDB. Có thể reset user bằng tài khoản quản trị MariaDB:
 
@@ -196,11 +199,54 @@ Sau lần đăng nhập đầu tiên, dashboard sẽ cảnh báo đổi mật kh
 - http://127.0.0.1:8000/login
 - http://127.0.0.1:8000/admin
 - http://127.0.0.1:8000/admin/consultations
+- http://127.0.0.1:8000/admin/products
 - http://127.0.0.1:8000/admin/software-leads
 - http://127.0.0.1:8000/admin/software-quotes
 - http://127.0.0.1:8000/admin/software-deployments
 - http://127.0.0.1:8000/admin/software-packages
 - Link public báo giá có dạng: `http://127.0.0.1:8000/q/BGPMYYYYMMDD-0001?token=...`
+
+## Module quản lý sản phẩm
+
+Module sản phẩm dùng để lưu dữ liệu camera, đầu ghi, switch PoE, router, modem, WiFi Access Point, NAS, máy tính, laptop và linh kiện mạng. Dữ liệu này chuẩn bị cho Phase-9, nơi hệ thống có thể dùng thông tin sản phẩm để AI viết bài review.
+
+Danh sách sản phẩm:
+
+```text
+http://127.0.0.1:8000/admin/products
+```
+
+Root/admin có thể thêm sản phẩm tại:
+
+```text
+http://127.0.0.1:8000/admin/products/create
+```
+
+Form sản phẩm gồm tên sản phẩm, hãng, model, danh mục, mô tả ngắn, thông số kỹ thuật, giá tham khảo, URL ảnh, link nguồn, ưu điểm, nhược điểm, đối tượng phù hợp và trạng thái. Staff chỉ được xem danh sách và chi tiết, không được thêm/sửa/xóa.
+
+Danh mục sản phẩm:
+
+- `camera_ip`: Camera IP
+- `camera_wifi`: Camera WiFi
+- `dau_ghi`: Đầu ghi hình
+- `switch_poe`: Switch PoE
+- `router`: Router
+- `modem`: Modem
+- `wifi_ap`: WiFi Access Point
+- `nas`: NAS / Lưu trữ
+- `may_tinh`: Máy tính văn phòng
+- `laptop`: Laptop
+- `linh_kien_mang`: Linh kiện mạng
+- `khac`: Khác
+
+Trạng thái sản phẩm:
+
+- `active`: Đang bán
+- `inactive`: Tạm ẩn
+- `discontinued`: Ngừng bán
+- `draft`: Nháp
+
+Hệ thống không xóa cứng sản phẩm. Khi bấm xóa, sản phẩm được chuyển sang `inactive`.
 
 ## Module đơn tư vấn
 
@@ -421,4 +467,4 @@ Dashboard admin có thêm thống kê đơn triển khai chờ thanh toán, ch�
 
 ## Ghi chú phase tiếp theo
 
-Phase tiếp theo có thể bổ sung nhắc gia hạn license, báo cáo doanh thu triển khai, AI review sản phẩm hoặc API cho OpenClaw.
+Phase tiếp theo có thể bổ sung AI review sản phẩm từ dữ liệu `products`, nhắc gia hạn license, báo cáo doanh thu triển khai hoặc API cho OpenClaw.

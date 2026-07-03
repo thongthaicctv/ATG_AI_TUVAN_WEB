@@ -261,6 +261,21 @@ body {
     min-height: 8rem;
 }
 
+.product-specs-box {
+    min-height: 14rem;
+}
+
+.product-detail-image {
+    border: 1px solid var(--atg-border);
+    border-radius: 0.5rem;
+    display: block;
+    height: auto;
+    max-height: 320px;
+    max-width: 100%;
+    object-fit: contain;
+    width: 100%;
+}
+
 .preserve-lines {
     white-space: pre-wrap;
 }

@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="admin-header py-4">
+    <div class="container d-flex flex-column flex-md-row justify-content-between gap-3">
+        <div>
+            <p class="eyebrow mb-2">Sản phẩm</p>
+            <h1 class="h2 mb-1">{{ product.name }}</h1>
+            <p class="mb-0">{{ product.brand or "-" }}{% if product.model %} - {{ product.model }}{% endif %}</p>
+        </div>
+        <div class="d-flex align-items-start gap-2">
+            {% if can_manage_products %}
+            <a class="btn btn-outline-light" href="/admin/products/{{ product.id }}/edit">Sửa sản phẩm</a>
+            {% endif %}
+            <a class="btn btn-light" href="/admin/products">Quay lại danh sách</a>
+        </div>
+    </div>
+</section>
+
+<section class="py-4">
+    <div class="container">
+        {% if warnings %}
+        <div class="alert alert-warning">
+            {% for warning in warnings %}
+            <div>{{ warning }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="info-card mb-4">
+                    <div class="d-flex flex-column flex-md-row justify-content-between gap-3 mb-3">
+                        <div>
+                            <h2 class="h5 mb-2">Thông tin sản phẩm</h2>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="badge text-bg-{{ category_badges.get(product.category, 'secondary') }}">{{ category_labels.get(product.category, product.category or "-") }}</span>
+                                <span class="badge text-bg-{{ product_status_badges.get(product.status, 'secondary') }}">{{ product_status_labels.get(product.status, product.status) }}</span>
+                            </div>
+                        </div>
+                        <button class="btn btn-outline-primary align-self-start" type="button" disabled>Tạo bài review bằng AI - Phase-9</button>
+                    </div>
+                    <div class="detail-grid">
+                        <span>Hãng</span><strong>{{ product.brand or "-" }}</strong>
+                        <span>Model</span><strong>{{ product.model or "-" }}</strong>
+                        <span>Giá tham khảo</span><strong>{{ product.price | vnd }}</strong>
+                        <span>Ngày tạo</span><strong>{{ product.created_at.strftime("%d/%m/%Y %H:%M") if product.created_at else "-" }}</strong>
+                        <span>Cập nhật</span><strong>{{ product.updated_at.strftime("%d/%m/%Y %H:%M") if product.updated_at else "-" }}</strong>
+                    </div>
+                    {% if product.short_description %}
+                    <div class="mt-4">
+                        <h3 class="h6">Mô tả ngắn</h3>
+                        <p class="preserve-lines mb-0">{{ product.short_description }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="info-card mb-4">
+                    <h2 class="h5 mb-3">Thông số kỹ thuật</h2>
+                    <p class="preserve-lines mb-0">{{ product.specs or "Chưa có thông số kỹ thuật." }}</p>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="info-card h-100">
+                            <h2 class="h5 mb-3">Ưu điểm</h2>
+                            <p class="preserve-lines mb-0">{{ product.advantages or "Chưa có ưu điểm." }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="info-card h-100">
+                            <h2 class="h5 mb-3">Nhược điểm</h2>
+                            <p class="preserve-lines mb-0">{{ product.disadvantages or "Chưa có nhược điểm." }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-card mt-4">
+                    <h2 class="h5 mb-3">Đối tượng phù hợp</h2>
+                    <p class="preserve-lines mb-0">{{ product.target_user or "Chưa có mô tả đối tượng phù hợp." }}</p>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="info-card mb-4">
+                    <h2 class="h5 mb-3">Ảnh sản phẩm</h2>
+                    {% if product.image_url %}
+                    <img class="product-detail-image mb-3" src="{{ product.image_url }}" alt="{{ product.name }}">
+                    <a class="btn btn-outline-primary w-100" href="{{ product.image_url }}" target="_blank" rel="noopener">Mở ảnh</a>
+                    {% else %}
+                    <p class="text-muted mb-0">Chưa có ảnh sản phẩm.</p>
+                    {% endif %}
+                </div>
+                <div class="info-card mb-4">
+                    <h2 class="h5 mb-3">Link nguồn</h2>
+                    {% if product.source_url %}
+                    <a class="btn btn-outline-primary w-100" href="{{ product.source_url }}" target="_blank" rel="noopener">Mở nguồn</a>
+                    {% else %}
+                    <p class="text-muted mb-0">Chưa có link nguồn.</p>
+                    {% endif %}
+                </div>
+                {% if can_manage_products %}
+                <div class="info-card">
+                    <h2 class="h5 mb-3">Xóa mềm</h2>
+                    <form method="post" action="/admin/products/{{ product.id }}/delete" onsubmit="return confirm('Chuyển sản phẩm này sang trạng thái Tạm ẩn?');">
+                        <button class="btn btn-outline-danger w-100" type="submit">Chuyển sang Tạm ẩn</button>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

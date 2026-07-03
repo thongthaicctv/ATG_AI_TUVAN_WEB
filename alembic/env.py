@@ -11,6 +11,7 @@ from app.models import (
     ConsultationOrder,
     OrderNote,
     OrderStatusLog,
+    Product,
     SoftwareDeploymentOrder,
     SoftwareLead,
     SoftwarePackage,

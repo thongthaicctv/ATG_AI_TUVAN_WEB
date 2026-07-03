@@ -30,6 +30,7 @@
                 </div>
                 <div class="col-md-4 d-flex flex-column flex-sm-row flex-md-column gap-2">
                     <a class="btn btn-primary" href="/admin/consultations">Đơn tư vấn</a>
+                    <a class="btn btn-outline-primary" href="/admin/products">Sản phẩm</a>
                     <a class="btn btn-outline-primary" href="/admin/software-leads">Lead phần mềm</a>
                     <a class="btn btn-outline-primary" href="/admin/software-quotes">Báo giá phần mềm</a>
                     <a class="btn btn-outline-primary" href="/admin/software-deployments">Triển khai phần mềm</a>
@@ -82,6 +83,21 @@
                 <div class="metric-card">
                     <span>{{ item.label }}</span>
                     <strong>{{ item.value }}</strong>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <h2 class="h5 mb-3">Sản phẩm camera, mạng, máy tính</h2>
+        <div class="row g-4 mb-4">
+            {% for item in product_stats %}
+            <div class="col-md-6 col-xl-3">
+                <div class="metric-card">
+                    <span>{{ item.label }}</span>
+                    <strong>{{ item.value }}</strong>
+                    {% if item.note %}
+                    <small class="text-muted d-block mt-2">{{ item.note }}</small>
+                    {% endif %}
                 </div>
             </div>
             {% endfor %}

@@ -7,6 +7,7 @@ from app.core.database import get_db
 from app.models.user import User
 from app.routers.public import templates
 from app.services.consultation_service import count_orders_by_status
+from app.services.product_service import count_products, count_products_without_review
 from app.services.software_consulting_service import count_software_leads_by_status
 from app.services.software_deployment_service import (
     count_deployments_by_status,
@@ -101,8 +102,26 @@ async def dashboard(
             "value": count_license_expiring_soon(db, current_user, 30),
         },
     ]
+    product_stats = [
+        {
+            "label": "Tổng sản phẩm",
+            "value": count_products(db),
+        },
+        {
+            "label": "Sản phẩm đang bán",
+            "value": count_products(db, status="active"),
+        },
+        {
+            "label": "Sản phẩm tạm ẩn",
+            "value": count_products(db, status="inactive"),
+        },
+        {
+            "label": "Sản phẩm chưa có bài review",
+            "value": count_products_without_review(db),
+            "note": "Tạm tính bằng sản phẩm đang bán; Phase-9 sẽ nối bảng review.",
+        },
+    ]
     next_modules = [
-        "Quản lý sản phẩm",
         "AI review sản phẩm",
         "Theo dõi gia hạn license",
         "API cho OpenClaw",
@@ -117,6 +136,7 @@ async def dashboard(
             "software_stats": software_stats,
             "quote_stats": quote_stats,
             "deployment_stats": deployment_stats,
+            "product_stats": product_stats,
             "next_modules": next_modules,
         },
     )

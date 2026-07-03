@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="admin-header py-4">
+    <div class="container d-flex flex-column flex-md-row justify-content-between gap-3">
+        <div>
+            <p class="eyebrow mb-2">Admin</p>
+            <h1 class="h2 mb-0">Sản phẩm</h1>
+        </div>
+        {% if can_manage_products %}
+        <a class="btn btn-light align-self-md-start" href="/admin/products/create">Thêm sản phẩm</a>
+        {% endif %}
+    </div>
+</section>
+
+<section class="py-4">
+    <div class="container">
+        <div class="info-card mb-4">
+            <form class="row g-3" method="get" action="/admin/products">
+                <div class="col-lg-3">
+                    <label class="form-label" for="keyword">Từ khóa</label>
+                    <input class="form-control" id="keyword" name="keyword" type="search" value="{{ filters.keyword }}" placeholder="Tên, hãng, model, thông số">
+                </div>
+                <div class="col-md-3 col-lg-2">
+                    <label class="form-label" for="category_filter">Danh mục</label>
+                    <select class="form-select" id="category_filter" name="category_filter">
+                        <option value="">Tất cả</option>
+                        {% for value, label, badge in category_options %}
+                        <option value="{{ value }}" {% if filters.category_filter == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3 col-lg-2">
+                    <label class="form-label" for="brand_filter">Hãng</label>
+                    <select class="form-select" id="brand_filter" name="brand_filter">
+                        <option value="">Tất cả</option>
+                        {% for brand in brands %}
+                        <option value="{{ brand }}" {% if filters.brand_filter == brand %}selected{% endif %}>{{ brand }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3 col-lg-2">
+                    <label class="form-label" for="status_filter">Trạng thái</label>
+                    <select class="form-select" id="status_filter" name="status_filter">
+                        <option value="">Tất cả</option>
+                        {% for value, label, badge in product_status_options %}
+                        <option value="{{ value }}" {% if filters.status_filter == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-lg-3 d-flex align-items-end gap-2">
+                    <button class="btn btn-primary" type="submit">Lọc</button>
+                    <a class="btn btn-outline-secondary" href="/admin/products">Xóa</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="table-shell">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Tên sản phẩm</th>
+                            <th>Hãng</th>
+                            <th>Model</th>
+                            <th>Danh mục</th>
+                            <th>Giá</th>
+                            <th>Trạng thái</th>
+                            <th>Ngày tạo</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in products %}
+                        <tr>
+                            <td><strong>#{{ product.id }}</strong></td>
+                            <td>
+                                <strong>{{ product.name }}</strong>
+                                <div class="small text-muted">{{ product.short_description or "" }}</div>
+                            </td>
+                            <td>{{ product.brand or "-" }}</td>
+                            <td>{{ product.model or "-" }}</td>
+                            <td><span class="badge text-bg-{{ category_badges.get(product.category, 'secondary') }}">{{ category_labels.get(product.category, product.category or '-') }}</span></td>
+                            <td>{{ product.price | vnd }}</td>
+                            <td><span class="badge text-bg-{{ product_status_badges.get(product.status, 'secondary') }}">{{ product_status_labels.get(product.status, product.status) }}</span></td>
+                            <td>{{ product.created_at.strftime("%d/%m/%Y %H:%M") if product.created_at else "-" }}</td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-1">
+                                    <a class="btn btn-sm btn-outline-primary" href="/admin/products/{{ product.id }}">Xem</a>
+                                    {% if can_manage_products %}
+                                    <a class="btn btn-sm btn-outline-secondary" href="/admin/products/{{ product.id }}/edit">Sửa</a>
+                                    <form method="post" action="/admin/products/{{ product.id }}/delete" onsubmit="return confirm('Chuyển sản phẩm này sang trạng thái Tạm ẩn?');">
+                                        <button class="btn btn-sm btn-outline-danger" type="submit">Xóa</button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="9" class="text-center text-muted py-4">Chưa có sản phẩm phù hợp.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
