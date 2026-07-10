@@ -40,10 +40,10 @@
                         </div>
                         {% if can_manage_reviews %}
                         <form method="post" action="/admin/products/{{ product.id }}/generate-review" class="align-self-start">
-                            <button class="btn btn-outline-primary" type="submit">Tạo bài review bằng AI - Phase-9</button>
+                            <button class="btn btn-outline-primary" type="submit">Tạo bài review bằng AI - Phase-12</button>
                         </form>
                         {% else %}
-                        <button class="btn btn-outline-primary align-self-start" type="button" disabled>Tạo bài review bằng AI - Phase-9</button>
+                        <button class="btn btn-outline-primary align-self-start" type="button" disabled>Tạo bài review bằng AI - Phase-12</button>
                         {% endif %}
                     </div>
                     <div class="detail-grid">
@@ -105,7 +105,17 @@
                                     <td>{{ article.title }}</td>
                                     <td><span class="badge text-bg-{{ review_status_badges.get(article.status, 'secondary') }}">{{ review_status_labels.get(article.status, article.status) }}</span></td>
                                     <td>{{ article.created_at.strftime("%d/%m/%Y %H:%M") if article.created_at else "-" }}</td>
-                                    <td><a class="btn btn-sm btn-outline-primary" href="/admin/reviews/{{ article.id }}">Xem</a></td>
+                                    <td>
+                                        <div class="d-flex flex-wrap gap-1">
+                                            <a class="btn btn-sm btn-outline-primary" href="/admin/reviews/{{ article.id }}">Xem</a>
+                                            {% if can_manage_reviews %}
+                                            <form method="post" action="/admin/reviews/{{ article.id }}/delete" onsubmit="return confirm('Xóa bài review này? Sau khi xóa, sản phẩm có thể tạo lại review mới.');">
+                                                <button class="btn btn-sm btn-outline-danger" type="submit">Xóa</button>
+                                                <input type="hidden" name="next_url" value="/admin/products/{{ product.id }}">
+                                            </form>
+                                            {% endif %}
+                                        </div>
+                                    </td>
                                 </tr>
                                 {% endfor %}
                             </tbody>

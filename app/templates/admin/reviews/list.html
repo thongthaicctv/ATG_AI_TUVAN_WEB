@@ -90,6 +90,10 @@
                                     <a class="btn btn-sm btn-outline-primary" href="/admin/reviews/{{ article.id }}">Xem</a>
                                     {% if can_manage_reviews %}
                                     <a class="btn btn-sm btn-outline-secondary" href="/admin/reviews/{{ article.id }}/edit">Sửa</a>
+                                    <form method="post" action="/admin/reviews/{{ article.id }}/delete" onsubmit="return confirm('Xóa bài review này? Sau khi xóa, sản phẩm có thể tạo lại review mới.');">
+                                        <button class="btn btn-sm btn-outline-danger" type="submit">Xóa</button>
+                                        <input type="hidden" name="next_url" value="/admin/reviews">
+                                    </form>
                                     {% endif %}
                                 </div>
                             </td>

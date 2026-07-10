@@ -199,6 +199,7 @@ Sau lần đăng nhập đầu tiên, dashboard sẽ cảnh báo đổi mật kh
 - http://127.0.0.1:8000/health
 - http://127.0.0.1:8000/tuvan
 - http://127.0.0.1:8000/phan-mem-ghi-hinh
+- http://127.0.0.1:8000/san-pham
 - http://127.0.0.1:8000/reviews
 - http://127.0.0.1:8000/tuvan-phan-mem-ghi-hinh
 - http://127.0.0.1:8000/login
@@ -255,9 +256,21 @@ Trạng thái sản phẩm:
 
 Hệ thống không xóa cứng sản phẩm. Khi bấm xóa, sản phẩm được chuyển sang `inactive`.
 
+## Public sản phẩm và bài review
+
+Các trang public không yêu cầu đăng nhập:
+
+- `/san-pham`: danh sách sản phẩm public, chỉ hiển thị sản phẩm có `status=active`.
+- `/san-pham/{id}`: chi tiết sản phẩm public, có thông tin kỹ thuật, giá, ảnh, nút nhận tư vấn và bài review liên quan đã đăng.
+- `/reviews`: danh sách bài review đã đăng, chỉ hiển thị bài có `status=published`.
+- `/reviews/{slug}`: chi tiết bài review đã đăng, có khối sản phẩm liên quan và nút xem sản phẩm nếu sản phẩm còn public.
+
+Trang `/san-pham` hỗ trợ lọc bằng query params `q`, `category`, `brand`, ví dụ `/san-pham?q=draytek` hoặc `/san-pham?category=router`.
+Route `/products` và `/products/{id}` được redirect về `/san-pham` và `/san-pham/{id}`.
+
 ## Module AI tạo bài review sản phẩm
 
-Phase-9 dùng AI mock để tạo bài review dạng nháp từ dữ liệu sản phẩm. Hệ thống chưa gọi API AI thật trong phase này.
+Phase-9 tạo bài review dạng nháp từ dữ liệu sản phẩm bằng mock/template. Từ Phase-12, hệ thống có thể bật AI thật qua `.env`; nếu `AI_ENABLE=false` thì mock/template vẫn chạy offline như trước.
 
 Tạo bài review từ trang chi tiết sản phẩm:
 
@@ -265,11 +278,11 @@ Tạo bài review từ trang chi tiết sản phẩm:
 http://127.0.0.1:8000/admin/products/{id}
 ```
 
-Root/admin bấm `Tạo bài review bằng AI - Phase-9`. Hệ thống sẽ:
+Root/admin bấm `Tạo bài review bằng AI - Phase-12`. Hệ thống sẽ:
 
-1. Tạo bản ghi `ai_tasks` với `task_type=generate_product_review`.
+1. Tạo bản ghi `ai_tasks` với `task_type=generate_product_review_mock` hoặc `generate_product_review_ai`.
 2. Lấy dữ liệu sản phẩm làm input.
-3. Gọi mock service để sinh title, summary, content, SEO title, SEO description và keywords.
+3. Nếu `AI_ENABLE=false`, gọi mock/template để sinh title, summary, content, SEO title, SEO description và keywords. Nếu `AI_ENABLE=true`, gọi provider AI thật theo cấu hình.
 4. Lưu bài mới vào `review_articles` với `status=pending_review`.
 5. Cập nhật task thành `completed` hoặc `failed` nếu có lỗi.
 
@@ -280,6 +293,7 @@ http://127.0.0.1:8000/admin/reviews
 ```
 
 Admin có thể xem, sửa nội dung, duyệt, đăng, ẩn hoặc đánh dấu cần sửa. Staff chỉ được xem, không được đăng bài.
+Root/admin có thể xóa bài review trong trang danh sách hoặc chi tiết bài review. Khi xóa, lịch sử AI task vẫn được giữ lại nhưng bài review bị xóa khỏi sản phẩm, nhờ đó có thể tạo lại bài review mới khi cần.
 
 Trạng thái bài review:
 
@@ -326,6 +340,10 @@ Cấu hình trong `.env` hoặc `.env.example`:
 OPENCLAW_API_KEY=change_this_openclaw_key
 OPENCLAW_ALLOW_AUTO_PUBLISH=false
 OPENCLAW_MAX_PRODUCTS_PER_REQUEST=5
+OPENCLAW_CLIENT_BASE_URL=http://127.0.0.1:8000
+OPENCLAW_CLIENT_DAILY_LIMIT=3
+OPENCLAW_CLIENT_CATEGORY=
+OPENCLAW_CLIENT_BRAND=
 ```
 
 Không bật `OPENCLAW_ALLOW_AUTO_PUBLISH=true` khi chưa kiểm soát kỹ luồng tạo nội dung.
@@ -335,6 +353,7 @@ Các API chính:
 - `GET /api/openclaw/health`
 - `GET /api/openclaw/products/pending-review`
 - `GET /api/openclaw/products/{id}`
+- `POST /api/openclaw/products/{id}/generate-review`
 - `POST /api/openclaw/articles/create-draft`
 - `POST /api/openclaw/articles/{id}/update`
 - `POST /api/openclaw/articles/{id}/publish`
@@ -363,6 +382,13 @@ curl -X POST "http://127.0.0.1:8000/api/openclaw/articles/create-draft" ^
 -d "{\"product_id\":1,\"title\":\"Review Router DrayTek Vigor2927\",\"summary\":\"Bài review tổng quan.\",\"content\":\"Nội dung bài review chi tiết.\",\"seo_title\":\"Review DrayTek Vigor2927\",\"seo_description\":\"Đánh giá router DrayTek Vigor2927.\",\"keywords\":\"DrayTek,Vigor2927,router\"}"
 ```
 
+Yêu cầu web tự tạo bài review nháp từ sản phẩm:
+
+```bat
+curl -X POST "http://127.0.0.1:8000/api/openclaw/products/1/generate-review" ^
+-H "Authorization: Bearer change_this_openclaw_key"
+```
+
 Gửi báo cáo task:
 
 ```bat
@@ -378,6 +404,156 @@ Lưu ý bảo mật:
 - API không cho xóa sản phẩm hoặc sửa giá sản phẩm.
 - API không publish bài khi `OPENCLAW_ALLOW_AUTO_PUBLISH=false`.
 - API trả JSON rõ ràng, không trả HTML cho lỗi xác thực.
+
+## Phase-11: OpenClaw review workflow
+
+Phase-11 bổ sung workflow mô phỏng OpenClaw tự tạo bài review nháp. Script `scripts/openclaw_review_client.py` đóng vai OpenClaw client: tự gọi API, lấy sản phẩm chưa có review, yêu cầu web tạo bài nháp qua endpoint generate-review và gửi báo cáo task.
+
+Script này chỉ mô phỏng OpenClaw, chưa phải OpenClaw thật. Script không dùng tài khoản admin, không xóa/sửa sản phẩm, không sửa giá và không tự publish bài.
+
+Khi `AI_ENABLE=false`, nội dung review được sinh qua builder chung `app/services/review_content_builder.py`. Khi `AI_ENABLE=true`, endpoint generate-review dùng AI provider thật theo cấu hình Phase-12. Cả hai chế độ đều lưu bài ở trạng thái nháp chờ duyệt và không tự publish.
+
+Cài dependency:
+
+```bat
+pip install -r requirements.txt
+```
+
+Cấu hình `.env`:
+
+```env
+SITE_URL=http://127.0.0.1:8000
+OPENCLAW_API_KEY=change_this_openclaw_key
+OPENCLAW_ALLOW_AUTO_PUBLISH=false
+OPENCLAW_MAX_PRODUCTS_PER_REQUEST=5
+OPENCLAW_CLIENT_BASE_URL=http://127.0.0.1:8000
+OPENCLAW_CLIENT_DAILY_LIMIT=3
+OPENCLAW_CLIENT_CATEGORY=
+OPENCLAW_CLIENT_BRAND=
+```
+
+Chạy web:
+
+```bat
+run_dev.bat
+```
+
+Mở terminal khác và chạy client:
+
+```bat
+run_openclaw_review_client.bat
+```
+
+Sau khi chạy, admin kiểm tra bài review nháp tại:
+
+```text
+http://127.0.0.1:8000/admin/reviews
+```
+
+Xem lịch sử AI task tại:
+
+```text
+http://127.0.0.1:8000/admin/ai-tasks
+```
+
+Không bật `OPENCLAW_ALLOW_AUTO_PUBLISH=true` ở giai đoạn đầu. Admin vẫn là người duyệt và đăng bài cuối cùng.
+
+Tài liệu workflow chi tiết nằm tại:
+
+```text
+docs/OPENCLAW_WORKFLOW.md
+```
+
+## Phase-12: Tích hợp AI thật cho bài review
+
+Phase-12 bổ sung AI provider để tạo bài review sản phẩm chất lượng hơn. Mặc định hệ thống vẫn chạy mock/template để dùng offline, không bắt buộc có API key.
+
+Cấu hình `.env`:
+
+```env
+AI_ENABLE=false
+AI_PROVIDER=openai
+AI_API_KEY=
+AI_MODEL=gpt-4o-mini
+AI_TIMEOUT_SECONDS=60
+AI_MAX_OUTPUT_TOKENS=3000
+AI_TEMPERATURE=0.4
+AI_REVIEW_MIN_WORDS=800
+AI_REVIEW_LANGUAGE=vi
+```
+
+Ý nghĩa cấu hình:
+
+- `AI_ENABLE=false`: dùng mock/template local, không gọi API bên ngoài.
+- `AI_ENABLE=true`: gọi AI thật qua provider được cấu hình.
+- `AI_PROVIDER=openai`: Phase-12 hỗ trợ OpenAI trước.
+- `AI_API_KEY`: API key thật, không hardcode vào code và không hiển thị trong admin.
+- `AI_MODEL`: model dùng để viết bài.
+- `AI_TEMPERATURE`: nên để khoảng `0.3` đến `0.5` để nội dung ổn định.
+- `AI_REVIEW_MIN_WORDS`: độ dài mong muốn của bài review nếu dữ liệu sản phẩm đủ.
+
+Khi bật AI thật, cần cài dependency:
+
+```bat
+pip install -r requirements.txt
+```
+
+Luồng tạo bài review:
+
+1. Admin vào `/admin/products/{id}` và bấm `Tạo bài review bằng AI - Phase-12`.
+2. Nếu `AI_ENABLE=false`, hệ thống tạo bài bằng mock/template.
+3. Nếu `AI_ENABLE=true`, hệ thống gọi provider AI thật và yêu cầu output JSON gồm `title`, `summary`, `content`, `seo_title`, `seo_description`, `keywords`.
+4. Nếu AI trả JSON không hợp lệ, hệ thống không crash; nội dung raw AI được lưu làm `content` để admin kiểm duyệt.
+5. Bài luôn được lưu với `status=pending_review`, không tự publish.
+
+Nếu `AI_ENABLE=true` nhưng thiếu `AI_API_KEY`, web không crash. Trang sản phẩm sẽ báo cần cấu hình `AI_API_KEY`, đồng thời `ai_tasks` được ghi `status=failed` để admin xem chi tiết tại:
+
+```text
+http://127.0.0.1:8000/admin/ai-tasks
+```
+
+Admin dashboard hiển thị trạng thái AI Review:
+
+- `AI mode`: `Mock` hoặc `Real API`.
+- `Provider`: ví dụ `openai`.
+- `Model`: model đang cấu hình.
+
+OpenClaw có thể yêu cầu web tự tạo review nháp từ product id:
+
+```powershell
+$headers = @{ Authorization = "Bearer change_this_openclaw_key" }
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/openclaw/products/PRODUCT_ID/generate-review" -Method POST -Headers $headers
+```
+
+Endpoint mới:
+
+```text
+POST /api/openclaw/products/{id}/generate-review
+```
+
+Response mẫu:
+
+```json
+{
+  "success": true,
+  "message": "Review generated",
+  "article": {
+    "id": 12,
+    "title": "Review ...",
+    "slug": "review-...",
+    "status": "pending_review",
+    "admin_url": "/admin/reviews/12"
+  }
+}
+```
+
+Lưu ý:
+
+- AI API có thể phát sinh chi phí theo provider/model.
+- Không bật AI thật khi chưa kiểm soát API key và ngân sách.
+- Không tự publish bài review; admin vẫn duyệt và đăng bài thủ công.
+- Không log API key trong `ai_tasks`.
+- Prompt yêu cầu AI không bịa thông số, không tạo review giả và phải ghi rõ khi thiếu dữ liệu kỹ thuật.
 
 ## Module đơn tư vấn
 

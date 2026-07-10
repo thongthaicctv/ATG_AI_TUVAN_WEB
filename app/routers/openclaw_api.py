@@ -13,9 +13,11 @@ from app.schemas.openclaw import (
     OpenClawArticleUpdate,
     OpenClawTaskReport,
 )
+from app.services.ai_provider_service import AIProviderConfigurationError, AIProviderError
 from app.services.product_service import get_product_by_id
 from app.services.review_service import (
     create_openclaw_review_article,
+    generate_review_from_product,
     get_review_article,
     list_products_pending_review_for_openclaw,
     publish_openclaw_review_article,
@@ -116,6 +118,39 @@ async def openclaw_product_detail(
     return {
         "success": True,
         "product": serialize_product_detail_for_openclaw(product),
+    }
+
+
+@router.post("/products/{product_id}/generate-review")
+async def openclaw_generate_review(
+    product_id: int,
+    auth_error: JSONResponse | None = Depends(require_openclaw_api_key),
+    db: Session = Depends(get_db),
+):
+    if auth_error:
+        return auth_error
+
+    product = get_product_by_id(db, product_id)
+    if not product:
+        return json_error("Product not found", status.HTTP_404_NOT_FOUND)
+    if product.status != "active":
+        return json_error("Product is not active", status.HTTP_400_BAD_REQUEST)
+
+    try:
+        article = generate_review_from_product(db, product, source="openclaw")
+    except AIProviderConfigurationError as exc:
+        return json_error(str(exc), status.HTTP_400_BAD_REQUEST)
+    except AIProviderError as exc:
+        return json_error(str(exc), status.HTTP_502_BAD_GATEWAY)
+    except SQLAlchemyError as exc:
+        db.rollback()
+        logger.exception("OpenClaw generate review failed: %s", exc)
+        return json_error("Could not generate review")
+
+    return {
+        "success": True,
+        "message": "Review generated",
+        "article": serialize_article_for_openclaw(article),
     }
 
 

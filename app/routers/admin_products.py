@@ -95,10 +95,15 @@ def product_form_context(
 def warning_messages(warning: str, review_error: str = "") -> list[str]:
     messages = []
     if warning == "duplicate_model":
-        messages.append("Đã lưu. Lưu ý: model và hãng này đã có sản phẩm khác trong hệ thống.")
-    if review_error == "generate_failed":
-        messages.append("Không thể tạo bài review bằng AI mock. Vui lòng kiểm tra dữ liệu sản phẩm và thử lại.")
+        messages.append("?? l?u. L?u ?: model v? h?ng n?y ?? c? s?n ph?m kh?c trong h? th?ng.")
+    if review_error == "missing_ai_api_key":
+        messages.append("Ch?a c?u h?nh AI_API_KEY. H?y th?m API key v?o file .env ho?c t?t AI_ENABLE ?? d?ng mock/template.")
+    elif review_error == "ai_config":
+        messages.append("C?u h?nh AI th?t ch?a h?p l?. Vui l?ng ki?m tra AI_PROVIDER, AI_MODEL v? AI_API_KEY trong file .env.")
+    elif review_error == "generate_failed":
+        messages.append("Kh?ng th? t?o b?i review b?ng AI. Vui l?ng ki?m tra AI Tasks ?? xem chi ti?t l?i.")
     return messages
+
 
 
 @router.get("/products", response_class=HTMLResponse)

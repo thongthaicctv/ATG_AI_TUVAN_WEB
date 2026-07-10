@@ -32,12 +32,31 @@
                     <a class="btn btn-primary" href="/admin/consultations">Đơn tư vấn</a>
                     <a class="btn btn-outline-primary" href="/admin/products">Sản phẩm</a>
                     <a class="btn btn-outline-primary" href="/admin/reviews">Bài review</a>
+                    <a class="btn btn-outline-primary" href="/admin/ai-tasks">AI Tasks</a>
                     <a class="btn btn-outline-primary" href="/admin/software-leads">Lead phần mềm</a>
                     <a class="btn btn-outline-primary" href="/admin/software-quotes">Báo giá phần mềm</a>
                     <a class="btn btn-outline-primary" href="/admin/software-deployments">Triển khai phần mềm</a>
                     <a class="btn btn-outline-primary" href="/admin/software-packages">Gói phần mềm</a>
                     <a class="btn btn-outline-primary" href="/change-password">Đổi mật khẩu</a>
                     <a class="btn btn-outline-danger" href="/logout">Logout</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-card mb-4">
+            <div class="row g-3 align-items-center">
+                <div class="col-md-8">
+                    <h2 class="h5 mb-2">Trạng thái AI Review</h2>
+                    <p class="mb-1">AI mode: <strong>{{ ai_mode.mode }}</strong></p>
+                    <p class="mb-1">Provider: <strong>{{ ai_mode.provider }}</strong></p>
+                    <p class="mb-0">Model: <strong>{{ ai_mode.model }}</strong></p>
+                </div>
+                <div class="col-md-4">
+                    <div class="detail-grid mb-0">
+                        <span>Timeout</span><strong>{{ ai_mode.timeout_seconds }}s</strong>
+                        <span>Max tokens</span><strong>{{ ai_mode.max_output_tokens }}</strong>
+                        <span>Min words</span><strong>{{ ai_mode.min_words }}</strong>
+                    </div>
                 </div>
             </div>
         </div>
@@ -107,6 +126,18 @@
         <h2 class="h5 mb-3">Bài review sản phẩm</h2>
         <div class="row g-4 mb-4">
             {% for item in review_stats %}
+            <div class="col-md-6 col-xl-3">
+                <div class="metric-card">
+                    <span>{{ item.label }}</span>
+                    <strong>{{ item.value }}</strong>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <h2 class="h5 mb-3">Workflow OpenClaw / AI Tasks</h2>
+        <div class="row g-4 mb-4">
+            {% for item in workflow_stats %}
             <div class="col-md-6 col-xl-3">
                 <div class="metric-card">
                     <span>{{ item.label }}</span>

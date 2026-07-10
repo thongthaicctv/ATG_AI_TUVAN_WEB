@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% set category_label = category_labels.get(product.category or "", product.category or "Khác") %}
+{% set category_badge = category_badges.get(product.category or "", "secondary") %}
+<section class="page-header py-5">
+    <div class="container">
+        <p class="eyebrow mb-2">Chi tiết sản phẩm</p>
+        <h1 class="h2 mb-2">{{ product.name }}</h1>
+        <p class="mb-0">{{ product.short_description or "Thông tin sản phẩm đang được cập nhật." }}</p>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <article class="info-card">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+                        <span class="badge text-bg-{{ category_badge }}">{{ category_label }}</span>
+                        <span class="h5 mb-0 text-primary">{{ product.price | public_price }}</span>
+                    </div>
+
+                    <div class="detail-grid mb-4">
+                        <span>Hãng</span>
+                        <strong>{{ product.brand or "-" }}</strong>
+                        <span>Model</span>
+                        <strong>{{ product.model or "-" }}</strong>
+                        <span>Danh mục</span>
+                        <strong>{{ category_label }}</strong>
+                    </div>
+
+                    {% if product.specs %}
+                    <h2 class="h5 mt-4">Thông số kỹ thuật</h2>
+                    <div class="preserve-lines">{{ product.specs }}</div>
+                    {% endif %}
+
+                    {% if product.advantages %}
+                    <h2 class="h5 mt-4">Ưu điểm</h2>
+                    <div class="preserve-lines">{{ product.advantages }}</div>
+                    {% endif %}
+
+                    {% if product.disadvantages %}
+                    <h2 class="h5 mt-4">Nhược điểm</h2>
+                    <div class="preserve-lines">{{ product.disadvantages }}</div>
+                    {% endif %}
+
+                    {% if product.target_user %}
+                    <h2 class="h5 mt-4">Phù hợp với ai</h2>
+                    <div class="preserve-lines">{{ product.target_user }}</div>
+                    {% endif %}
+                </article>
+
+                <section class="info-card mt-4">
+                    <h2 class="h5 mb-3">Bài review liên quan</h2>
+                    {% if related_reviews %}
+                    <div class="list-group list-group-flush related-review-list">
+                        {% for article in related_reviews %}
+                        <div class="list-group-item px-0">
+                            <div class="d-flex flex-column flex-md-row justify-content-between gap-2">
+                                <div>
+                                    <h3 class="h6 mb-1">{{ article.title }}</h3>
+                                    <p class="text-muted mb-1">{{ article.summary or "" }}</p>
+                                    <span class="small text-muted">{{ article.published_at.strftime("%d/%m/%Y") if article.published_at else "" }}</span>
+                                </div>
+                                <div class="d-flex align-items-start">
+                                    <a class="btn btn-outline-primary" href="/reviews/{{ article.slug }}">Đọc bài review</a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="mb-0 text-muted">Chưa có bài review cho sản phẩm này.</p>
+                    {% endif %}
+                </section>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="info-card mb-4">
+                    {% if product.image_url %}
+                    <img class="product-detail-image mb-3" src="{{ product.image_url }}" alt="{{ product.name }}">
+                    {% else %}
+                    <div class="product-image-placeholder mb-3">Chưa có ảnh sản phẩm</div>
+                    {% endif %}
+                    <div class="d-grid gap-2">
+                        <a class="btn btn-primary" href="/tuvan">Nhận tư vấn</a>
+                        {% if product.source_url %}
+                        <a class="btn btn-outline-primary" href="{{ product.source_url }}" target="_blank" rel="noopener">Xem nguồn sản phẩm</a>
+                        {% endif %}
+                        <a class="btn btn-outline-secondary" href="/san-pham">Quay lại danh sách sản phẩm</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

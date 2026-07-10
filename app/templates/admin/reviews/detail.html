@@ -43,7 +43,7 @@
                     <p class="preserve-lines mb-0">{{ article.content or "-" }}</p>
                 </div>
 
-                <div class="info-card">
+                <div class="info-card mb-4">
                     <h2 class="h5 mb-3">SEO</h2>
                     <div class="detail-grid">
                         <span>Slug</span><strong>{{ article.slug }}</strong>
@@ -66,7 +66,7 @@
                 </div>
 
                 {% if can_manage_reviews %}
-                <div class="info-card">
+                <div class="info-card mb-4">
                     <h2 class="h5 mb-3">Đổi trạng thái</h2>
                     <div class="d-grid gap-2">
                         <form method="post" action="/admin/reviews/{{ article.id }}/status">
@@ -86,6 +86,15 @@
                             <button class="btn btn-outline-dark w-100" type="submit">Ẩn bài</button>
                         </form>
                     </div>
+                </div>
+
+                <div class="info-card">
+                    <h2 class="h5 mb-3">Xóa bài review</h2>
+                    <p class="text-muted">Dùng khi cần tạo lại bài review mới cho sản phẩm này. Lịch sử AI task vẫn được giữ lại.</p>
+                    <form method="post" action="/admin/reviews/{{ article.id }}/delete" onsubmit="return confirm('Xóa bài review này? Sau khi xóa, sản phẩm có thể tạo lại review mới.');">
+                        <button class="btn btn-outline-danger w-100" type="submit">Xóa bài review</button>
+                        <input type="hidden" name="next_url" value="{{ '/admin/products/' ~ article.product_id if article.product else '/admin/reviews' }}">
+                    </form>
                 </div>
                 {% endif %}
             </div>

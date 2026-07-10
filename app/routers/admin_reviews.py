@@ -7,6 +7,7 @@ from app.core.auth import require_login
 from app.core.database import get_db
 from app.models.user import User
 from app.routers.public import templates
+from app.services.ai_provider_service import AIProviderConfigurationError
 from app.services.product_service import (
     PRODUCT_CATEGORY_OPTIONS,
     get_product_by_id,
@@ -16,6 +17,7 @@ from app.services.review_service import (
     REVIEW_STATUS_LABELS,
     REVIEW_STATUS_OPTIONS,
     can_manage_reviews,
+    delete_review_article,
     generate_review_from_product,
     get_review_article,
     list_review_articles,
@@ -37,6 +39,12 @@ def review_admin_context(current_user: User) -> dict:
         "category_options": PRODUCT_CATEGORY_OPTIONS,
         "can_manage_reviews": can_manage_reviews(current_user),
     }
+
+
+def safe_admin_next_url(value: str | None, fallback: str = "/admin/reviews") -> str:
+    if value and value.startswith("/admin/") and not value.startswith("//"):
+        return value
+    return fallback
 
 
 def review_form_payload(form) -> dict[str, object]:
@@ -99,6 +107,13 @@ async def product_generate_review(
 
     try:
         article = generate_review_from_product(db, product)
+    except AIProviderConfigurationError as exc:
+        db.rollback()
+        error_code = "missing_ai_api_key" if "AI_API_KEY" in str(exc) else "ai_config"
+        return RedirectResponse(
+            url=f"/admin/products/{product_id}?review_error={error_code}",
+            status_code=status.HTTP_303_SEE_OTHER,
+        )
     except Exception:
         db.rollback()
         return RedirectResponse(
@@ -237,3 +252,31 @@ async def review_status_update(
         url=f"/admin/reviews/{article_id}",
         status_code=status.HTTP_303_SEE_OTHER,
     )
+
+
+@router.post("/reviews/{article_id}/delete")
+async def review_delete(
+    request: Request,
+    article_id: int,
+    current_user: User = Depends(require_login),
+    db: Session = Depends(get_db),
+):
+    if not can_manage_reviews(current_user):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
+    article = get_review_article(db, article_id)
+    if not article:
+        return RedirectResponse(url="/admin/reviews", status_code=status.HTTP_303_SEE_OTHER)
+
+    form = await request.form()
+    next_url = safe_admin_next_url(str(form.get("next_url", "")))
+
+    try:
+        delete_review_article(db, article)
+    except SQLAlchemyError:
+        db.rollback()
+        return RedirectResponse(
+            url=f"/admin/reviews/{article_id}",
+            status_code=status.HTTP_303_SEE_OTHER,
+        )
+
+    return RedirectResponse(url=next_url, status_code=status.HTTP_303_SEE_OTHER)

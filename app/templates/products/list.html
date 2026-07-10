@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-header py-5">
+    <div class="container">
+        <p class="eyebrow mb-2">Sản phẩm</p>
+        <h1 class="h2 mb-2">Camera, mạng và máy tính</h1>
+        <p class="mb-0">Danh sách sản phẩm đang được ATG hiển thị công khai.</p>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <form class="info-card mb-4" method="get" action="/san-pham">
+            <div class="row g-3 align-items-end">
+                <div class="col-lg-5">
+                    <label class="form-label" for="q">Tìm kiếm</label>
+                    <input class="form-control" id="q" name="q" type="search" value="{{ filters.q }}" placeholder="Tên, hãng, model, thông số">
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <label class="form-label" for="category">Danh mục</label>
+                    <select class="form-select" id="category" name="category">
+                        <option value="">Tất cả danh mục</option>
+                        {% for value, label, badge in category_options %}
+                        <option value="{{ value }}" {% if filters.category == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6 col-lg-2">
+                    <label class="form-label" for="brand">Hãng</label>
+                    <select class="form-select" id="brand" name="brand">
+                        <option value="">Tất cả hãng</option>
+                        {% for item in brands %}
+                        <option value="{{ item }}" {% if filters.brand == item %}selected{% endif %}>{{ item }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-lg-2 d-grid gap-2">
+                    <button class="btn btn-primary" type="submit">Lọc</button>
+                    <a class="btn btn-outline-secondary" href="/san-pham">Xóa</a>
+                </div>
+            </div>
+        </form>
+
+        <div class="row g-4">
+            {% for product in products %}
+            {% set category_label = category_labels.get(product.category or "", product.category or "Khác") %}
+            {% set category_badge = category_badges.get(product.category or "", "secondary") %}
+            <div class="col-md-6 col-xl-4">
+                <article class="info-card product-card h-100 d-flex flex-column">
+                    {% if product.image_url %}
+                    <img class="product-card-image mb-3" src="{{ product.image_url }}" alt="{{ product.name }}">
+                    {% endif %}
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <span class="badge text-bg-{{ category_badge }}">{{ category_label }}</span>
+                        <span class="fw-semibold text-primary text-nowrap">{{ product.price | public_price }}</span>
+                    </div>
+                    <h2 class="h5 mb-2">{{ product.name }}</h2>
+                    <p class="small text-muted mb-2">
+                        {{ product.brand or "Chưa cập nhật hãng" }}
+                        {% if product.model %} · {{ product.model }}{% endif %}
+                    </p>
+                    <p class="mb-4">{{ product.short_description or "Thông tin sản phẩm đang được cập nhật." }}</p>
+                    <div class="mt-auto d-flex flex-wrap gap-2">
+                        <a class="btn btn-outline-primary" href="/san-pham/{{ product.id }}">Xem chi tiết</a>
+                        <a class="btn btn-primary" href="/tuvan">Nhận tư vấn</a>
+                    </div>
+                </article>
+            </div>
+            {% else %}
+            <div class="col-12">
+                <div class="info-card text-center">
+                    <p class="mb-0 text-muted">Chưa có sản phẩm nào được hiển thị.</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

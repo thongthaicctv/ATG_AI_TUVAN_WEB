@@ -96,6 +96,7 @@ def list_products(
                 Product.name.like(like_value),
                 Product.brand.like(like_value),
                 Product.model.like(like_value),
+                Product.short_description.like(like_value),
                 Product.specs.like(like_value),
             )
         )
@@ -113,19 +114,44 @@ def list_products(
     return query.order_by(Product.created_at.desc(), Product.id.desc()).limit(300).all()
 
 
-def list_product_brands(db: Session) -> list[str]:
-    rows = (
-        db.query(Product.brand)
-        .filter(Product.brand.isnot(None), Product.brand != "")
-        .group_by(Product.brand)
-        .order_by(Product.brand.asc())
-        .all()
+def list_public_products(
+    db: Session,
+    *,
+    keyword: str | None = None,
+    category: str | None = None,
+    brand: str | None = None,
+) -> list[Product]:
+    return list_products(
+        db,
+        keyword=keyword,
+        category=category,
+        brand=brand,
+        status="active",
     )
+
+
+def list_product_brands(db: Session, *, status: str | None = None) -> list[str]:
+    query = db.query(Product.brand).filter(Product.brand.isnot(None), Product.brand != "")
+    if status in PRODUCT_STATUS_LABELS:
+        query = query.filter(Product.status == status)
+
+    rows = query.group_by(Product.brand).order_by(Product.brand.asc()).all()
     return [row[0] for row in rows if row[0]]
 
 
 def get_product_by_id(db: Session, product_id: int) -> Product | None:
     return db.query(Product).filter(Product.id == product_id).first()
+
+
+def get_public_product_by_id(db: Session, product_id: int) -> Product | None:
+    return (
+        db.query(Product)
+        .filter(
+            Product.id == product_id,
+            Product.status == "active",
+        )
+        .first()
+    )
 
 
 def find_duplicate_model(

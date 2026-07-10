@@ -9,6 +9,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.core.config import get_settings
 from app.routers import (
     admin,
+    admin_ai_tasks,
     admin_consultations,
     admin_products,
     admin_reviews,
@@ -18,6 +19,7 @@ from app.routers import (
     auth,
     consultation_public,
     openclaw_api,
+    product_public,
     public,
     review_public,
     software_public,
@@ -49,6 +51,7 @@ app.mount(
 )
 
 app.include_router(public.router)
+app.include_router(product_public.router)
 app.include_router(review_public.router)
 app.include_router(consultation_public.router)
 app.include_router(software_public.router)
@@ -56,6 +59,7 @@ app.include_router(software_quote_public.router)
 app.include_router(openclaw_api.router)
 app.include_router(auth.router)
 app.include_router(admin.router)
+app.include_router(admin_ai_tasks.router)
 app.include_router(admin_consultations.router)
 app.include_router(admin_products.router)
 app.include_router(admin_reviews.router)

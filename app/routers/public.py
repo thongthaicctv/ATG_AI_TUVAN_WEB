@@ -23,7 +23,18 @@ def format_vnd(value) -> str:
     return f"{amount:,.0f}".replace(",", ".") + " VNĐ"
 
 
+def format_public_price(value) -> str:
+    try:
+        amount = float(value or 0)
+    except (TypeError, ValueError):
+        amount = 0
+    if amount <= 0:
+        return "Liên hệ"
+    return format_vnd(amount)
+
+
 templates.env.filters["vnd"] = format_vnd
+templates.env.filters["public_price"] = format_public_price
 
 
 @router.get("/", response_class=HTMLResponse)

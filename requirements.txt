@@ -2,6 +2,7 @@ fastapi
 uvicorn[standard]
 jinja2
 python-dotenv
+requests
 sqlalchemy
 pymysql
 passlib[bcrypt]
@@ -9,3 +10,4 @@ python-multipart
 alembic
 itsdangerous
 bcrypt
+openai

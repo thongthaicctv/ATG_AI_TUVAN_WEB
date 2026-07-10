@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="admin-header py-4">
+    <div class="container d-flex flex-column flex-md-row justify-content-between gap-3">
+        <div>
+            <p class="eyebrow mb-2">AI Task</p>
+            <h1 class="h2 mb-1">Task #{{ task.id }}</h1>
+            <p class="mb-0">{{ task.task_type }}</p>
+        </div>
+        <a class="btn btn-light align-self-md-start" href="/admin/ai-tasks">Danh sách AI Tasks</a>
+    </div>
+</section>
+
+<section class="py-4">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="info-card mb-4">
+                    <h2 class="h5 mb-3">Thông tin task</h2>
+                    <div class="detail-grid">
+                        <span>Task type</span>
+                        <strong>{{ task.task_type }}</strong>
+                        <span>Status</span>
+                        <strong><span class="badge text-bg-{{ task_status_badges.get(task.status, 'secondary') }}">{{ task_status_labels.get(task.status, task.status) }}</span></strong>
+                        <span>Created at</span>
+                        <strong>{{ task.created_at.strftime("%d/%m/%Y %H:%M") if task.created_at else "-" }}</strong>
+                        <span>Completed at</span>
+                        <strong>{{ task.completed_at.strftime("%d/%m/%Y %H:%M") if task.completed_at else "-" }}</strong>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <h2 class="h5 mb-3">Liên kết</h2>
+                    <div class="d-grid gap-2">
+                        {% if task.product %}
+                        <a class="btn btn-outline-primary" href="/admin/products/{{ task.product.id }}">Xem sản phẩm #{{ task.product.id }}</a>
+                        {% else %}
+                        <button class="btn btn-outline-secondary" type="button" disabled>Không có sản phẩm liên quan</button>
+                        {% endif %}
+                        {% if task.article %}
+                        <a class="btn btn-outline-primary" href="/admin/reviews/{{ task.article.id }}">Xem bài review #{{ task.article.id }}</a>
+                        {% else %}
+                        <button class="btn btn-outline-secondary" type="button" disabled>Không có bài review liên quan</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="info-card mb-4">
+                    <h2 class="h5 mb-3">Input data</h2>
+                    <pre class="json-pre mb-0">{{ input_data_pretty }}</pre>
+                </div>
+
+                <div class="info-card mb-4">
+                    <h2 class="h5 mb-3">Output data</h2>
+                    <pre class="json-pre mb-0">{{ output_data_pretty }}</pre>
+                </div>
+
+                <div class="info-card">
+                    <h2 class="h5 mb-3">Error message</h2>
+                    <pre class="json-pre mb-0">{{ task.error_message or "-" }}</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

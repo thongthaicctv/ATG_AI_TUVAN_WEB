@@ -1,12 +1,14 @@
 import json
+from datetime import date, datetime, time
 
 from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.models.product import Product
 from app.models.review import AITask, ReviewArticle
 from app.models.user import User, utc_now
-from app.services.ai_review_service import generate_product_review
+from app.services.ai_review_service import ReviewGenerationResult, generate_product_review_result
 from app.services.product_service import PRODUCT_CATEGORY_LABELS
 from app.services.slug_service import generate_unique_slug, is_slug_available, slugify
 from app.services.software_consulting_service import normalize_optional_text
@@ -61,19 +63,71 @@ def serialize_product_for_ai(product: Product) -> dict[str, object]:
     }
 
 
-def generate_review_from_product(db: Session, product: Product) -> ReviewArticle:
+def review_generation_task_type(source: str = "admin") -> str:
+    settings = get_settings()
+    if source == "openclaw":
+        return "openclaw_generate_review_ai" if settings.ai_enable else "openclaw_generate_review_mock"
+    return "generate_product_review_ai" if settings.ai_enable else "generate_product_review_mock"
+
+
+def serialize_ai_generation_input(product: Product, *, source: str) -> dict[str, object]:
+    settings = get_settings()
+    return {
+        "source": source,
+        "product": serialize_product_for_ai(product),
+        "ai": {
+            "enabled": settings.ai_enable,
+            "provider": settings.ai_provider,
+            "model": settings.ai_model,
+            "timeout_seconds": settings.ai_timeout_seconds,
+            "max_output_tokens": settings.ai_max_output_tokens,
+            "temperature": settings.ai_temperature,
+            "min_words": settings.ai_review_min_words,
+            "language": settings.ai_review_language,
+        },
+    }
+
+
+def serialize_ai_generation_output(
+    article: ReviewArticle,
+    payload: dict[str, str],
+    result: ReviewGenerationResult,
+) -> dict[str, object]:
+    content = payload.get("content") or ""
+    return {
+        "article_id": article.id,
+        "title": payload.get("title"),
+        "summary": payload.get("summary"),
+        "content_length": len(content),
+        "status": article.status,
+        "ai": {
+            "mode": result.mode,
+            "provider": result.provider,
+            "model": result.model,
+            "used_json_fallback": result.used_json_fallback,
+        },
+    }
+
+
+def generate_review_from_product(
+    db: Session,
+    product: Product,
+    *,
+    source: str = "admin",
+) -> ReviewArticle:
     task = AITask(
-        task_type="generate_product_review",
+        task_type=review_generation_task_type(source),
         product_id=product.id,
         status="running",
-        input_data=json.dumps(serialize_product_for_ai(product), ensure_ascii=False),
+        input_data=json.dumps(serialize_ai_generation_input(product, source=source), ensure_ascii=False),
     )
     db.add(task)
     db.commit()
     db.refresh(task)
 
     try:
-        payload = generate_product_review(product)
+        result = generate_product_review_result(product)
+        payload = result.payload
         article = ReviewArticle(
             product_id=product.id,
             title=payload["title"],
@@ -90,7 +144,7 @@ def generate_review_from_product(db: Session, product: Product) -> ReviewArticle
         db.flush()
 
         task.article_id = article.id
-        task.output_data = json.dumps(payload, ensure_ascii=False)
+        task.output_data = json.dumps(serialize_ai_generation_output(article, payload, result), ensure_ascii=False)
         task.status = "completed"
         task.completed_at = utc_now()
         db.add(task)
@@ -149,6 +203,18 @@ def list_reviews_for_product(db: Session, product_id: int) -> list[ReviewArticle
         db.query(ReviewArticle)
         .filter(ReviewArticle.product_id == product_id)
         .order_by(ReviewArticle.created_at.desc(), ReviewArticle.id.desc())
+        .all()
+    )
+
+
+def list_published_reviews_for_product(db: Session, product_id: int) -> list[ReviewArticle]:
+    return (
+        db.query(ReviewArticle)
+        .filter(
+            ReviewArticle.product_id == product_id,
+            ReviewArticle.status == "published",
+        )
+        .order_by(ReviewArticle.published_at.desc(), ReviewArticle.created_at.desc())
         .all()
     )
 
@@ -269,6 +335,14 @@ def update_review_status(db: Session, article: ReviewArticle, status: str) -> Re
     return article
 
 
+def delete_review_article(db: Session, article: ReviewArticle) -> None:
+    for task in article.ai_tasks:
+        task.article_id = None
+        db.add(task)
+    db.delete(article)
+    db.commit()
+
+
 def count_reviews(db: Session, *, status: str | None = None) -> int:
     query = db.query(ReviewArticle)
     if status in REVIEW_STATUS_LABELS:
@@ -278,6 +352,66 @@ def count_reviews(db: Session, *, status: str | None = None) -> int:
 
 def count_failed_ai_tasks(db: Session) -> int:
     return db.query(AITask).filter(AITask.status == "failed").count()
+
+
+def count_ai_tasks(
+    db: Session,
+    *,
+    status: str | None = None,
+    created_on: date | None = None,
+) -> int:
+    query = db.query(AITask)
+    if status in AI_TASK_STATUS_LABELS:
+        query = query.filter(AITask.status == status)
+    if created_on:
+        start_at = datetime.combine(created_on, time.min)
+        end_at = datetime.combine(created_on, time.max)
+        query = query.filter(AITask.created_at >= start_at, AITask.created_at <= end_at)
+    return query.count()
+
+
+def count_ai_tasks_today(db: Session) -> int:
+    return count_ai_tasks(db, created_on=utc_now().date())
+
+
+def list_ai_task_types(db: Session) -> list[str]:
+    rows = (
+        db.query(AITask.task_type)
+        .filter(AITask.task_type.isnot(None), AITask.task_type != "")
+        .group_by(AITask.task_type)
+        .order_by(AITask.task_type.asc())
+        .all()
+    )
+    return [row[0] for row in rows if row[0]]
+
+
+def list_ai_tasks(
+    db: Session,
+    *,
+    task_type: str | None = None,
+    status: str | None = None,
+    created_from: date | None = None,
+    created_to: date | None = None,
+) -> list[AITask]:
+    query = db.query(AITask)
+
+    clean_task_type = (task_type or "").strip()
+    if clean_task_type:
+        query = query.filter(AITask.task_type == clean_task_type)
+
+    if status in AI_TASK_STATUS_LABELS:
+        query = query.filter(AITask.status == status)
+
+    if created_from:
+        query = query.filter(AITask.created_at >= datetime.combine(created_from, time.min))
+    if created_to:
+        query = query.filter(AITask.created_at <= datetime.combine(created_to, time.max))
+
+    return query.order_by(AITask.created_at.desc(), AITask.id.desc()).limit(300).all()
+
+
+def get_ai_task(db: Session, task_id: int) -> AITask | None:
+    return db.query(AITask).filter(AITask.id == task_id).first()
 
 
 def count_products_without_review(db: Session) -> int:

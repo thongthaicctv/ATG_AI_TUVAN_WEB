@@ -7,9 +7,11 @@ from app.core.database import get_db
 from app.models.user import User
 from app.routers.public import templates
 from app.services.consultation_service import count_orders_by_status
+from app.services.ai_provider_service import get_ai_mode_info
 from app.services.product_service import count_products
 from app.services.review_service import (
-    count_failed_ai_tasks,
+    count_ai_tasks,
+    count_ai_tasks_today,
     count_products_without_review,
     count_reviews,
 )
@@ -123,7 +125,7 @@ async def dashboard(
         {
             "label": "Sản phẩm chưa có bài review",
             "value": count_products_without_review(db),
-            "note": "Tạm tính bằng sản phẩm đang bán; Phase-9 sẽ nối bảng review.",
+            "note": "Tính theo sản phẩm đang bán chưa từng có bài review.",
         },
     ]
     review_stats = [
@@ -140,8 +142,26 @@ async def dashboard(
             "value": count_reviews(db, status="published"),
         },
         {
+            "label": "Bài cần sửa",
+            "value": count_reviews(db, status="need_edit"),
+        },
+    ]
+    workflow_stats = [
+        {
+            "label": "AI task hôm nay",
+            "value": count_ai_tasks_today(db),
+        },
+        {
+            "label": "AI task hoàn thành",
+            "value": count_ai_tasks(db, status="completed"),
+        },
+        {
             "label": "AI task lỗi",
-            "value": count_failed_ai_tasks(db),
+            "value": count_ai_tasks(db, status="failed"),
+        },
+        {
+            "label": "Bài review chờ duyệt",
+            "value": count_reviews(db, status="pending_review"),
         },
     ]
     next_modules = [
@@ -161,6 +181,8 @@ async def dashboard(
             "deployment_stats": deployment_stats,
             "product_stats": product_stats,
             "review_stats": review_stats,
+            "workflow_stats": workflow_stats,
+            "ai_mode": get_ai_mode_info(),
             "next_modules": next_modules,
         },
     )

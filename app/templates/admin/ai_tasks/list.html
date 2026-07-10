@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="admin-header py-4">
+    <div class="container d-flex flex-column flex-md-row justify-content-between gap-3">
+        <div>
+            <p class="eyebrow mb-2">OpenClaw workflow</p>
+            <h1 class="h2 mb-0">AI Tasks</h1>
+        </div>
+        <a class="btn btn-light align-self-md-start" href="/admin/reviews">Bài review</a>
+    </div>
+</section>
+
+<section class="py-4">
+    <div class="container">
+        <div class="info-card mb-4">
+            <form class="row g-3" method="get" action="/admin/ai-tasks">
+                <div class="col-md-6 col-lg-3">
+                    <label class="form-label" for="task_type">Task type</label>
+                    <select class="form-select" id="task_type" name="task_type">
+                        <option value="">Tất cả</option>
+                        {% for item in task_types %}
+                        <option value="{{ item }}" {% if filters.task_type == item %}selected{% endif %}>{{ item }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6 col-lg-2">
+                    <label class="form-label" for="status_filter">Status</label>
+                    <select class="form-select" id="status_filter" name="status_filter">
+                        <option value="">Tất cả</option>
+                        {% for value, label, badge in task_status_options %}
+                        <option value="{{ value }}" {% if filters.status_filter == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6 col-lg-2">
+                    <label class="form-label" for="created_from">Từ ngày</label>
+                    <input class="form-control" id="created_from" name="created_from" type="date" value="{{ filters.created_from }}">
+                </div>
+                <div class="col-md-6 col-lg-2">
+                    <label class="form-label" for="created_to">Đến ngày</label>
+                    <input class="form-control" id="created_to" name="created_to" type="date" value="{{ filters.created_to }}">
+                </div>
+                <div class="col-lg-3 d-flex align-items-end gap-2">
+                    <button class="btn btn-primary" type="submit">Lọc</button>
+                    <a class="btn btn-outline-secondary" href="/admin/ai-tasks">Xóa</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="table-shell">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Task type</th>
+                            <th>Product</th>
+                            <th>Article</th>
+                            <th>Status</th>
+                            <th>Created at</th>
+                            <th>Completed at</th>
+                            <th>Error</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for task in tasks %}
+                        <tr>
+                            <td><strong>#{{ task.id }}</strong></td>
+                            <td>{{ task.task_type }}</td>
+                            <td>
+                                {% if task.product %}
+                                <a href="/admin/products/{{ task.product.id }}">{{ task.product.name }}</a>
+                                {% else %}
+                                -
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if task.article %}
+                                <a href="/admin/reviews/{{ task.article.id }}">#{{ task.article.id }}</a>
+                                {% else %}
+                                -
+                                {% endif %}
+                            </td>
+                            <td><span class="badge text-bg-{{ task_status_badges.get(task.status, 'secondary') }}">{{ task_status_labels.get(task.status, task.status) }}</span></td>
+                            <td>{{ task.created_at.strftime("%d/%m/%Y %H:%M") if task.created_at else "-" }}</td>
+                            <td>{{ task.completed_at.strftime("%d/%m/%Y %H:%M") if task.completed_at else "-" }}</td>
+                            <td class="text-truncate" style="max-width: 220px;">{{ task.error_message or "-" }}</td>
+                            <td><a class="btn btn-sm btn-outline-primary" href="/admin/ai-tasks/{{ task.id }}">Xem</a></td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="9" class="text-center text-muted py-4">Chưa có AI task phù hợp.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

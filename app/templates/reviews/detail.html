@@ -28,13 +28,30 @@
                     <a class="btn btn-primary w-100" href="/tuvan">Nhận tư vấn</a>
                 </div>
                 {% if article.product %}
+                {% set related_product = article.product %}
+                {% set category_label = category_labels.get(related_product.category or "", related_product.category or "Khác") %}
                 <div class="info-card">
                     <h2 class="h5 mb-3">Sản phẩm liên quan</h2>
-                    <p class="mb-2"><strong>{{ article.product.name }}</strong></p>
-                    <p class="text-muted mb-3">{{ article.product.short_description or "" }}</p>
-                    {% if article.product.source_url %}
-                    <a class="btn btn-outline-primary w-100" href="{{ article.product.source_url }}" target="_blank" rel="noopener">Xem nguồn sản phẩm</a>
-                    {% endif %}
+                    <p class="mb-2"><strong>{{ related_product.name }}</strong></p>
+                    <p class="text-muted mb-3">{{ related_product.short_description or "" }}</p>
+                    <div class="detail-grid compact-grid mb-3">
+                        <span>Hãng</span>
+                        <strong>{{ related_product.brand or "-" }}</strong>
+                        <span>Model</span>
+                        <strong>{{ related_product.model or "-" }}</strong>
+                        <span>Danh mục</span>
+                        <strong>{{ category_label }}</strong>
+                        <span>Giá</span>
+                        <strong>{{ related_product.price | public_price }}</strong>
+                    </div>
+                    <div class="d-grid gap-2">
+                        {% if related_product.status == "active" %}
+                        <a class="btn btn-primary" href="/san-pham/{{ related_product.id }}">Xem sản phẩm</a>
+                        {% endif %}
+                        {% if related_product.source_url %}
+                        <a class="btn btn-outline-primary" href="{{ related_product.source_url }}" target="_blank" rel="noopener">Xem nguồn sản phẩm</a>
+                        {% endif %}
+                    </div>
                 </div>
                 {% endif %}
             </div>
